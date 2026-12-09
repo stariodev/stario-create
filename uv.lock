@@ -152,14 +152,14 @@ wheels = [
 
 [[package]]
 name = "litewriter"
-version = "0.3.3"
+version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "apsw" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/35/07/11ecd2afb3bf4615993316bb5b207e125272bb1fb94800e14704f58ca273/litewriter-0.3.3.tar.gz", hash = "sha256:1c1e8bed94fb9a2044007e7e8a2216d79a923567efc861533888771c717df3de", size = 74769, upload-time = "2026-11-04T10:30:44.989Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/38/be/1812b9c81003191aa7fcc0646a360400a920202f68107393ef0bbbc19b43/litewriter-0.4.0.tar.gz", hash = "sha256:813f0772060eb2d525f2b43749894992c5518ff97e41da4ed0d04580119e08c0", size = 91079, upload-time = "2026-12-09T10:47:55.867Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/65/37/6c548a45b6ab4ae001401940343602a89f5c24e4df8f72ee322215f22a8b/litewriter-0.3.3-py3-none-any.whl", hash = "sha256:e73952730beeb307c6f6cf984d2ed0b19104d0dc49ed1b14cb319525ab83a70c", size = 48992, upload-time = "2026-11-04T10:30:43.684Z" },
+    { url = "https://files.pythonhosted.org/packages/c5/be/238f04d101f651c40f8922004f53160ec515a09ce85aba7497d6f07a9379/litewriter-0.4.0-py3-none-any.whl", hash = "sha256:9e1278c6ff294929549aa1f562297e8378c44dbe12c054c79ba9a601c10b3d2e", size = 56202, upload-time = "2026-12-09T10:47:54.654Z" },
 ]
 
 [[package]]
@@ -299,7 +299,7 @@ dev = [
 [package.metadata.requires-dev]
 dev = [
     { name = "httpx", specifier = ">=0.28.1" },
-    { name = "litewriter", specifier = ">=0.3.3" },
+    { name = "litewriter", specifier = ">=0.4.0" },
     { name = "pyrefly", specifier = ">=1.4" },
     { name = "pytest", specifier = ">=8.4.1" },
     { name = "pytest-asyncio", specifier = ">=1.3.0" },
