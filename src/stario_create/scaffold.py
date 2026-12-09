@@ -28,7 +28,7 @@ from stario_create.data import (
 )
 
 STARIO_REQ = "stario>=5.9.0,<6"  # the skills are verified against 5.9
-LITEWRITER_REQ = "litewriter>=0.3.3,<0.4"
+LITEWRITER_REQ = "litewriter>=0.4.0,<0.5"
 DEV_REQS = ["ruff", "pyrefly", "pytest", "pytest-asyncio", "watchfiles"]
 
 NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")

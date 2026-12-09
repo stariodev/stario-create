@@ -7,6 +7,10 @@ follow the Stario major; see "Versions" in the README.
 
 ## Unreleased
 
+### Changed
+
+- New apps and the `--db` kits require `litewriter>=0.4.0,<0.5` (was `>=0.3.3,<0.4`).
+
 ## 5.16.0
 
 ### Fixed
