@@ -15,7 +15,7 @@ Stario is a Python framework for server-rendered hypermedia apps. Handlers are a
 - [stario-background](https://stario.dev/skills/stario-background/SKILL.md): State and work outside SQLite in a Stario app - a live page on state in memory (Relay), slow work with live progress (an export, an import, a model call), a timer loop, a message to one tab, clean shutdown. Use when state is not in the database or work outlasts the request.
 - [stario-js](https://stario.dev/skills/stario-js/SKILL.md): JavaScript in a Stario app - a static/js file per behaviour, app.name functions called from data.on, clipboard, drag, charts, editors, keyboard input; the browser check for JS that holds state. Use before writing any script or addEventListener. Not for what data.* attributes already do.
 - [stario-migrate](https://stario.dev/skills/stario-migrate/SKILL.md): Change SQLite tables that already hold rows in a Stario app - add a column and fill old rows, rename or retype one, an index, a test on an old database. Use when a table with rows gets a new or changed column (an app in use, an upgrade). Not for new tables, which CREATE TABLE IF NOT EXISTS makes.
-- [stario-outside-api](https://stario.dev/skills/stario-outside-api/SKILL.md): Call an outside HTTP API from a Stario app - an httpx client opened in bootstrap, typed results, a cache, a 404 or 502 page when the service fails, offline tests with httpx.MockTransport. Use when pages read data from another service over HTTP.
+- [stario-outside-api](https://stario.dev/skills/stario-outside-api/SKILL.md): Call an outside HTTP API from a Stario app - one stario.Client opened in bootstrap, timeouts, typed results, a cache, a 404 or 502 page when the service fails, offline tests with AppTransport, the client names. Use when pages read data from another service over HTTP.
 - [stario-reference](https://stario.dev/skills/stario-reference/SKILL.md): Stario, Datastar and litewriter names past AGENTS.md - more data.* and at.* options, SSE morph modes, dialogs, infinite scroll, a live navbar count, uploads, signed cookies, middleware, error pages, server settings, JSON endpoints. Use when AGENTS.md lacks a name or pyrefly rejects one.
 - [stario-tests](https://stario.dev/skills/stario-tests/SKILL.md): TestClient tests for a Stario app - pages, Datastar commands, plain forms, live streams in two tabs, sign-in, bad input. Use when the task asks for tests or ships no acceptance suite. Not when the task ships its own suite (npm test, Playwright).
 
@@ -31,6 +31,8 @@ Stario is a Python framework for server-rendered hypermedia apps. Handlers are a
 - [Runtime](https://stario.dev/docs/reference/runtime): bootstrap lifecycle, `App`, `Server`.
 - [Configuration](https://stario.dev/docs/reference/configuration): `STARIO_*` variables, `ServerConfig`.
 - [Testing](https://stario.dev/docs/reference/testing): `TestClient`, `stream`, `iter_events`.
+- [Calling outside APIs](https://stario.dev/docs/how-tos/outside-apis): `stario.Client` opened in bootstrap, `AppTransport` in tests.
+- [Client](https://stario.dev/docs/reference/client): `Client`, `Transport`, `Response`, the errors.
 - [Telemetry](https://stario.dev/docs/reference/telemetry): spans and tracers.
 - [JSON](https://stario.dev/docs/reference/json): the process-wide codec.
 

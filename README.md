@@ -19,7 +19,7 @@ uvx stario-create request GET /    # a request through TestClient, no server
 
 `new` gives you a tested, runnable app:
 
-- A uv project on Python 3.14 with `stario>=5.9,<6` and the dev tools.
+- A uv project on Python 3.14 with `stario>=5.10,<6` and the dev tools.
 - One file per concern: `app/urls.py` (every route), `app/data.py` (the tables and SQL, with `--db`), `app/layout.py` (the document and shared markup), and `app/pages/home.py`, one static page.
 - `static/js/datastar.js` vendored.
 - `AGENTS.md` at the app root: the one guide for every agent. No `CLAUDE.md`; `sync` removes the one-line `@AGENTS.md` file that 5.13 and 5.14 wrote.
@@ -112,7 +112,7 @@ The guide and the skills are also at https://stario.dev/AGENTS.md and via `npx s
 | `stario-background` | State and work outside SQLite in a Stario app - a live page on state in memory (Relay), slow work with live progress (an export, an import, a model call), a timer loop, a message to one tab, clean shutdown. Use when state is not in the database or work outlasts the request. |
 | `stario-js` | JavaScript in a Stario app - a static/js file per behaviour, app.name functions called from data.on, clipboard, drag, charts, editors, keyboard input; the browser check for JS that holds state. Use before writing any script or addEventListener. Not for what data.* attributes already do. |
 | `stario-migrate` | Change SQLite tables that already hold rows in a Stario app - add a column and fill old rows, rename or retype one, an index, a test on an old database. Use when a table with rows gets a new or changed column (an app in use, an upgrade). Not for new tables, which CREATE TABLE IF NOT EXISTS makes. |
-| `stario-outside-api` | Call an outside HTTP API from a Stario app - an httpx client opened in bootstrap, typed results, a cache, a 404 or 502 page when the service fails, offline tests with httpx.MockTransport. Use when pages read data from another service over HTTP. |
+| `stario-outside-api` | Call an outside HTTP API from a Stario app - one stario.Client opened in bootstrap, timeouts, typed results, a cache, a 404 or 502 page when the service fails, offline tests with AppTransport, the client names. Use when pages read data from another service over HTTP. |
 | `stario-reference` | Stario, Datastar and litewriter names past AGENTS.md - more data.* and at.* options, SSE morph modes, dialogs, infinite scroll, a live navbar count, uploads, signed cookies, middleware, error pages, server settings, JSON endpoints. Use when AGENTS.md lacks a name or pyrefly rejects one. |
 | `stario-tests` | TestClient tests for a Stario app - pages, Datastar commands, plain forms, live streams in two tabs, sign-in, bad input. Use when the task asks for tests or ships no acceptance suite. Not when the task ships its own suite (npm test, Playwright). |
 
@@ -131,7 +131,7 @@ rest in the seven skills above, and `sync` removes the old folders.
 ## Versions
 
 The major is the Stario major the kit targets: stario-create 5.x scaffolds apps on
-`stario>=5.9,<6`, and a Stario 6 brings stario-create 6.0. The minor moves with every release
+`stario>=5.10,<6`, and a Stario 6 brings stario-create 6.0. The minor moves with every release
 that changes what `new`, `add` or `sync` writes, or the guide and skills, including breaking
 kit changes; an existing app keeps its files until it runs `sync`, and each changelog entry says
 what `sync` changes. The patch is a CLI fix that leaves generated files as they are. Work in

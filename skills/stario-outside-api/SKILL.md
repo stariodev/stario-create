@@ -1,14 +1,14 @@
 ---
 name: stario-outside-api
-description: Call an outside HTTP API from a Stario app - an httpx client opened in bootstrap, typed results, a cache, a 404 or 502 page when the service fails, offline tests with httpx.MockTransport. Use when pages read data from another service over HTTP.
+description: Call an outside HTTP API from a Stario app - one stario.Client opened in bootstrap, timeouts, typed results, a cache, a 404 or 502 page when the service fails, offline tests with AppTransport, the client names. Use when pages read data from another service over HTTP.
 ---
 
 # An outside HTTP API
 
-First, in the app folder: `uv add httpx` (the scaffold lacks it; without it `check` fails at
-`import httpx`). Open one `httpx.AsyncClient` in bootstrap, wrap it in a small class with the
-calls the pages need, and pass that object to the page classes. Never a client or a cache at
-module level (the lint refuses module state): each test gets its own.
+`stario.Client` is the HTTP client: HTTP/1.1 and HTTP/2, no other dependency. Do not add httpx.
+Open one `Client` per service in bootstrap, wrap it in a small class with the calls the pages
+need, and pass that object to the page classes. Never a client or a cache at module level (the
+lint refuses module state): each test gets its own.
 
 ```python
 # app/books.py
@@ -17,7 +17,7 @@ module level (the lint refuses module state): each test gets its own.
 import time
 from dataclasses import dataclass, field
 
-import httpx
+from stario import Client
 
 
 @dataclass(frozen=True, slots=True)
@@ -27,14 +27,14 @@ class Book:
     year: int | None
 
 
-def http_client(base_url: str) -> httpx.AsyncClient:
+def http_client(base_url: str) -> Client:
     """Bootstrap opens it; a test replaces this function to answer offline."""
-    return httpx.AsyncClient(base_url=base_url, timeout=10)
+    return Client(base_url=base_url, timeout=10)
 
 
 @dataclass(slots=True)
 class Books:
-    http: httpx.AsyncClient
+    http: Client
     ttl: float = 600  # seconds an answer stays fresh
     cache: dict[str, tuple[float, list[Book]]] = field(default_factory=dict)
 
@@ -107,10 +107,12 @@ async def service_down(c: Context, w: Writer, exc: BaseException) -> None:
 ```
 
 In bootstrap (a Config field `books_url: str = "https://openlibrary.org"` reads `BOOKS_URL`;
-`catch_errors` is in `stario.http`, `service_down` in `app.pages.errors`):
+`catch_errors` is in `stario.http`, `ClientError` in `stario.http.client`, `service_down` in
+`app.pages.errors`):
 
 ```python
-app.use("/", same_origin(), security_headers(), catch_errors(httpx.HTTPError, respond=service_down))
+app.use("/", same_origin(), security_headers())
+app.use("/", catch_errors(ClientError, TimeoutError, respond=service_down))
 ...
 async with http_client(config.books_url) as http:
     BooksPage(Books(http)).register(app)
@@ -120,32 +122,65 @@ async with http_client(config.books_url) as http:
 Data from the service changes: read it at request time and cache in memory for a while; never
 copy it into files at build time. A missing item answers the app's own 404 page.
 
+## Client names
+
+- `Client(base_url=, headers=, params=, timeout=30, stall_timeout=None, follow_redirects=False,
+  max_redirects=10, cookies=None, max_response_bytes=10 MiB, middleware=(), transport=None)`.
+  `timeout` covers the whole call; `stall_timeout` is the longest gap between bytes (a stream).
+  No redirects and no cookies unless asked: `follow_redirects=True`, `cookies=True` (a jar).
+- Calls: `get`, `post`, `put`, `patch`, `delete`, `head`, `options`, `query`, `request(method,
+  url)`, each with `params=`, `headers=`, `cookies=`, `json=`, `data=` (a form), `files=`,
+  `content=`, `follow_redirects=`, `timeout=`, `stall_timeout=`, `span=c.span` (a trace step).
+  Never set `host`, `content-length` or `transfer-encoding`: the client writes them.
+- With `base_url`, a call takes a path under it; a scheme, `//` or `..` raises `ValueError`.
+  Another host: `http.derive(base_url=...)` (same connections).
+- `Response`: `status_code`, `ok`, `headers`, `text`, `json()`, `content`, `url`, `history`,
+  `cookies`, `http_version`, `elapsed`, `decoded_from`. `raise_for_status()` returns the response
+  or raises `StatusError` (`exc.response`).
+- A stream returns at the headers: `async with http.stream("GET", url) as r:` then
+  `await r.body()`, `r.iter_bytes()`, `r.iter_lines()` or `r.iter_events()` (SSE, dicts with
+  `event`, `data`, `id`).
+- Errors (`stario.http.client`): `ConnectError`, `ProtocolError`, `ResponseTooLarge`,
+  `StatusError`, all `ClientError`; a deadline raises the builtin `TimeoutError`.
+- Auth: `Client(middleware=[bearer(config.api_token)])`, or a key in `headers=`; neither goes to
+  another origin. A middleware is a `ClientMiddleware`: a function from a `Send`
+  (`async (Request) -> Response`) to a `Send`.
+- `Transport(connect_timeout=10, http2=True, tls=tls_context(cafile=...), proxy=None)`, passed as
+  `Client(transport=...)`: a private CA, a proxy. `CookieJar()` for `cookies=`.
+- A URL a user typed: check its host first. The client connects to private addresses too.
+
 ## Tests, offline
 
-Replace `http_client` before the app starts, with a `MockTransport` that answers like the
-service:
+The fake service is a Stario app. Replace `http_client` before the app starts, with a client
+whose `AppTransport` answers from that app, in memory:
 
 ```python
 # tests/test_books.py
-import httpx
 import pytest
+from stario import App, Client, Context, Route, Writer
+from stario.http.client import AppTransport
 from stario.testing import TestClient
 
 from app.main import bootstrap
 
 
-def fake(request: httpx.Request) -> httpx.Response:
-    if request.url.path == "/search.json":
-        return httpx.Response(200, json={"docs": [{"key": "/works/1", "title": "Dune"}]})
-    return httpx.Response(404)
+def fake_service() -> App:
+    """Answers like the book service; any other path is a 404."""
+    service = App()
+
+    async def search(c: Context, w: Writer) -> None:
+        w.json({"docs": [{"key": "/works/1", "title": "Dune"}]})
+
+    service.add(Route("GET /search.json"), search)
+    return service
 
 
 @pytest.fixture
 async def offline(tmp_path, monkeypatch):
     monkeypatch.setenv("PROJECT_DATA_DIR", str(tmp_path))
+    transport = AppTransport(fake_service())
     monkeypatch.setattr(
-        "app.main.http_client",
-        lambda base_url: httpx.AsyncClient(base_url=base_url, transport=httpx.MockTransport(fake)),
+        "app.main.http_client", lambda base_url: Client(base_url=base_url, transport=transport)
     )
     async with TestClient(bootstrap) as client:
         yield client
@@ -156,5 +191,5 @@ async def test_search_lists_the_titles(offline):
 ```
 
 The generated page check skips a page whose service is down (a connect error or a timeout in
-its trace), so `check` passes offline. When the task runs a local copy of the service, point the Config field
-at it through its env var.
+its trace), so `check` passes offline. When the task runs a local copy of the service, point the
+Config field at it through its env var.
