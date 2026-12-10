@@ -2,7 +2,7 @@
 # Stario app guide
 
 A Stario app is Python 3.14: the server renders `h.*` tags, Datastar (`data.*`, `at.*`) sends
-commands and keeps pages live over SSE, litewriter keeps SQLite (stario 5.10, litewriter 0.3).
+commands and keeps pages live over SSE, litewriter keeps SQLite (stario 5.11, litewriter 0.4).
 The names are here or in a skill: never read `site-packages`.
 
 ## The loop
@@ -54,7 +54,7 @@ PER_PAGE = 20
 
 
 def schema(tx: Tx) -> None:
-    """Runs at each start: every statement is IF NOT EXISTS."""
+    """Runs at each start."""
     tx.execute(
         "CREATE TABLE IF NOT EXISTS bookmarks (id INTEGER PRIMARY KEY,"
         " title TEXT NOT NULL, url TEXT NOT NULL, created TEXT NOT NULL DEFAULT (datetime('now')))"
@@ -91,6 +91,7 @@ def add_bookmark(tx: Tx, title: str, url: str) -> int:
 ```python
 # app/pages/bookmarks.py
 from dataclasses import dataclass
+from typing import TypedDict
 
 from litewriter import LiteWriter
 from stario import App, Context, Writer, classes, h
@@ -100,6 +101,11 @@ from stario.markup import HtmlElement
 from app.data import CHANGES, PER_PAGE, Bookmark, add_bookmark, list_bookmarks
 from app.layout import page
 from app.urls import ADD_BOOKMARK, BOOKMARKS, BOOKMARKS_LIVE
+
+
+class NewBookmark(TypedDict):
+    title: str
+    url: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -127,8 +133,8 @@ class BookmarksPage:
                 sse.patch_elements(self.listing(c))
 
     async def add(self, c: Context, w: Writer) -> None:
-        signals = await read_signals(c.req)
-        title, url = str(signals.get("title", "")).strip(), str(signals.get("url", "")).strip()
+        s = await read_signals(c.req, NewBookmark)  # 400 on a missing or non-str key
+        title, url = s["title"].strip(), s["url"].strip()
         if not title or not url.startswith(("https://", "http://")):
             SSE(w).patch_signals({"_error": "a title and an http(s) URL are required"})
             return
@@ -223,8 +229,7 @@ rewrites it (a second `GET /` raises).
   something every shown edit changes: `max(updated)`, the edited columns, a count per table.
 - `ORDER BY` takes no parameter: pick the SQL text from a dict, `SORTS = {"new": "id DESC"}`.
 - A Datastar action follows no redirect: `SSE(w).navigate(url)`. A duration is a string, `"300ms"`.
-- A write to a client that left does nothing, never raises: end a loop on `c.alive()`,
-  `c.disconnected` or `w.disconnected`.
+- A write to a client that left does nothing: end a loop on `c.alive()`.
 - Do not read or edit the generated `tests/test_pages.py`, `_pagecheck.py`, `_lint.py`,
   `test_js.py`: their failures name the fix.
 

@@ -92,6 +92,7 @@ database or to a file under `config.data_dir`.
 # app/pages/export.py
 import asyncio
 from dataclasses import dataclass, field
+from typing import TypedDict
 
 from stario import App, Context, Relay, Route, Writer, h
 from stario.datastar import SSE, at, data, read_signals
@@ -100,6 +101,10 @@ from stario.markup import HtmlElement
 EXPORT = Route("POST /export")
 EXPORT_LIVE = Route("GET /export/live")
 EXPORT_FILE = Route("GET /export/{job}/export.csv")
+
+
+class Job(TypedDict):  # the signals both handlers read
+    job: str
 
 
 @dataclass(slots=True)
@@ -117,7 +122,7 @@ class ExportPage:
         app.add(EXPORT_LIVE, self.live)
 
     async def start(self, c: Context, w: Writer) -> None:
-        job = str((await read_signals(c.req)).get("job", ""))
+        job = (await read_signals(c.req, Job))["job"]
         if not job.isalnum() or job in self.jobs.percent:
             w.text("bad job id", 400)
             return
@@ -134,7 +139,7 @@ class ExportPage:
             self.relay.publish(f"job.{job}", percent)
 
     async def live(self, c: Context, w: Writer) -> None:
-        job = str((await read_signals(c.req)).get("job", ""))
+        job = (await read_signals(c.req, Job))["job"]
         sse = SSE(w)
         async with self.relay.subscribe(f"job.{job}") as messages:
             sse.patch_elements(render_job(job, self.jobs.percent.get(job, 0)))
