@@ -5,7 +5,7 @@ description: Stario, Datastar and litewriter names past AGENTS.md - more data.* 
 
 # Reference
 
-One fact per line, checked against stario 5.10 and litewriter 0.3; AGENTS.md has the common
+One fact per line, checked against stario 5.11 and litewriter 0.4; AGENTS.md has the common
 names. Imports: `from stario import App, Context, Files, Relay, Route, Writer, classes, h`,
 `from stario.datastar import SSE, at, data, read_signals`,
 `from stario.markup import HtmlElement, SafeString, baked`.

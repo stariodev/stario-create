@@ -7,6 +7,10 @@ follow the Stario major; see "Versions" in the README.
 
 ## Unreleased
 
+### Changed
+
+- The `stario-reference` skill says it is checked against stario 5.11 and litewriter 0.4.
+
 ## 5.18.0
 
 For stario 5.11. New apps and the auth kits pin `stario>=5.11.0,<6`. `sync` does not change
