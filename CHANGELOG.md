@@ -7,9 +7,10 @@ follow the Stario major; see "Versions" in the README.
 
 ## Unreleased
 
-For stario 5.11. New apps and the auth kits pin `stario>=5.11.0,<6`, so this release waits
-until stario 5.11.0 is on PyPI. `sync` does not change an app's pin: run
-`uv add 'stario>=5.11,<6'` first.
+## 5.18.0
+
+For stario 5.11. New apps and the auth kits pin `stario>=5.11.0,<6`. `sync` does not change
+an app's pin: run `uv add 'stario>=5.11,<6'` first.
 
 ### Changed
 
