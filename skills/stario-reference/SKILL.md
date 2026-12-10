@@ -5,9 +5,9 @@ description: Stario, Datastar and litewriter names past AGENTS.md - more data.* 
 
 # Reference
 
-Each line is one fact, checked against stario 5.9 and litewriter 0.3. AGENTS.md has the common
-names; this file has the rest. Imports: `from stario import App, Context, Files, Relay, Route,
-Writer, classes, h`, `from stario.datastar import SSE, at, data, read_signals`,
+One fact per line, checked against stario 5.10 and litewriter 0.3; AGENTS.md has the common
+names. Imports: `from stario import App, Context, Files, Relay, Route, Writer, classes, h`,
+`from stario.datastar import SSE, at, data, read_signals`,
 `from stario.markup import HtmlElement, SafeString, baked`.
 
 ## Markup
@@ -15,7 +15,7 @@ Writer, classes, h`, `from stario.datastar import SSE, at, data, read_signals`,
 - `h.HtmlDocument(...)` writes `<!doctype html>`; `h.Html` does not. Void tags (`h.Input`,
   `h.Img`, `h.Br`, `h.Meta`) take attributes only.
 - Attribute values: `str`, `int`, `float`, `True` (bare attribute), `False`/`None` (left out).
-  `{"class": "a b"}` or `classes("a", {"b": cond})`; `{"style": "..."}`.
+  `{"class": "a b"}` or `classes("a", {"b": cond})`.
 - Children: `str` (escaped), numbers, elements, `None` (nothing), lists, `SafeString`. A `bool`
   child raises: write `"yes" if x else "no"`.
 - `SafeString(html)` sends HTML as is: never user text. User Markdown carries raw HTML, so
@@ -28,9 +28,9 @@ Writer, classes, h`, `from stario.datastar import SSE, at, data, read_signals`,
 ## Datastar attributes (`data.*`)
 
 - `data.signals({...}, if_missing=True)` keeps values a stream already set. Nested:
-  `{"form.title": ""}` is `$form.title`. Lists and dicts are allowed values.
+  `{"form.title": ""}` is `$form.title`.
 - `data.computed("total", "$a + $b")`, `data.effect("expr")` (runs when its signals change),
-  `data.ref("box")` (`$box` is the element), `data.json_signals()` (debug).
+  `data.ref("box")` (`$box` is the element).
 - `data.on(event, expr, ..., prevent=True, stop=True, once=True, debounce="300ms",
   throttle="1s", delay="200ms", window=True | document=True | outside=True)`. Keys:
   `data.on("keydown", "evt.key === 'Escape' && ($open = false)", window=True)`.
@@ -57,7 +57,8 @@ Writer, classes, h`, `from stario.datastar import SSE, at, data, read_signals`,
   `payload=literal({"title": title})` (data, also user text).
 - Expressions: `@post('/x')` is what `at.post("/x")` returns. Several statements are several
   arguments: `data.on("click", "$busy = true", at.post(SAVE.href()))`.
-- `literal(v)` (`stario.datastar`): a Python value as a JS literal in an expression.
+- `literal(v)` (`stario.datastar`; `v` a `SignalValue`): a Python value as a JS literal in an
+  expression; `string_literal(s)` for a `str`.
 
 ## SSE answers (`SSE(w)`)
 
@@ -83,7 +84,6 @@ Writer, classes, h`, `from stario.datastar import SSE, at, data, read_signals`,
   `SELECT count(*) FROM alerts WHERE user_id = :u AND seen = 0` and patches the whole span each
   time. Build the badge in the page handler too (`page()` takes the header as a parameter).
   Pages with their own stream keep it: one element, one stream.
-
 - A stream whose row was deleted meanwhile (its read returns None) returns: the tab keeps what
   it shows until the next load. A stream never navigates.
 
@@ -94,7 +94,8 @@ Writer, classes, h`, `from stario.datastar import SSE, at, data, read_signals`,
   A middleware: `def mw(inner: Handler) -> Handler` (`from stario import Handler`), returning
   `async def handler(c, w)`.
 - `c.state` is a per-request dict for middleware results. `c.app.create_task(coro)` runs work
-  that shutdown waits for. `c.disconnected` says the client left.
+  that shutdown waits for. `c.disconnected` or `w.disconnected`: the client left.
+- HTTP client: `stario.Client` (skill `stario-outside-api`).
 - Errors: `raise RedirectException(303, url)` from a helper; `catch_errors(MyError,
   respond=fn)` (`stario.http`, `async def fn(c, w, exc: BaseException)`) turns an exception
   into an answer; `app.not_found("/", handler)`
@@ -108,8 +109,8 @@ Writer, classes, h`, `from stario.datastar import SSE, at, data, read_signals`,
 - JSON endpoint: `w.json({"items": [...]}, 201)`; read a JSON body with
   `loads(await c.req.body())` and check its shape.
 - `security_headers(hsts=31536000)` adds HSTS; `same_origin()` refuses cross-site posts (403).
-- Env: `STARIO_HOST`, `STARIO_PORT`, `STARIO_THREADS`, `STARIO_REQUESTS_MAX_BODY_BYTES`,
-  `STARIO_GRACEFUL_SHUTDOWN_TIMEOUT`, `STARIO_TRACER=json` (one JSON line per request).
+- Env: `STARIO_THREADS`, `STARIO_REQUESTS_MAX_BODY_BYTES`, `STARIO_GRACEFUL_SHUTDOWN_TIMEOUT`,
+  `STARIO_TRACER=json` (one JSON line per request).
 
 ## litewriter
 

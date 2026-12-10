@@ -7,8 +7,35 @@ follow the Stario major; see "Versions" in the README.
 
 ## Unreleased
 
+## 5.17.0
+
+For stario 5.10. New apps and the auth kits pin `stario>=5.10.0,<6`, so this release waits
+until stario 5.10.0 is on PyPI. `sync` brings the guide and skills to an app; it does not
+change the app's pin, so run `uv add 'stario>=5.10,<6'` first.
+
 ### Changed
 
+- `stario-outside-api` uses `stario.Client`, not httpx: one client per service opened in
+  bootstrap with a timeout, `catch_errors(ClientError, TimeoutError, ...)` for the 502 page,
+  and offline tests through `AppTransport` on a fake service that is a Stario app (replaces
+  `httpx.MockTransport`). It lists the client names: `Client`, `Transport`, the calls and their
+  keywords, `Response` and its `body`, `iter_bytes`, `iter_lines`, `iter_events`,
+  `raise_for_status` and `decoded_from`, `bearer`, `CookieJar`, `tls_context`,
+  `ClientMiddleware`, `Send`, and the errors `ClientError`, `ConnectError`, `ProtocolError`,
+  `ResponseTooLarge`, `StatusError`. An app that follows the old skill keeps working; `uv
+  remove httpx` once its calls use `stario.Client`.
+- The guide names `stario.Client` for another service (no httpx) and states the 5.10 write
+  rule: a write to a client that left does nothing and never raises, so a loop ends on
+  `c.alive()`, `c.disconnected` or `w.disconnected`. The API guide says the same.
+- `stario-tests`: streams read with `iter_events(rules="whatwg")` (the 6.0 rules, no 5.10
+  warning); `TestClient(bootstrap, http2=True)`; no `content-length` or `transfer-encoding` on a
+  request.
+- `stario-reference`: `w.disconnected`, `SignalValue` and `string_literal` from
+  `stario.datastar`, and a line that routes the HTTP client to `stario-outside-api`. To stay
+  in its 8 KB, it drops `data.json_signals()`, the `style` attribute example, and
+  `STARIO_HOST`/`STARIO_PORT` (the guide has them).
+- To stay in its 12 KB, the guide drops `SafeString` (in `stario-reference`), `c.req.headers`,
+  `form.getlist` and `app.use("/admin", ...)` (in `stario-reference` and Accounts).
 - New apps and the `--db` kits require `litewriter>=0.4.0,<0.5` (was `>=0.3.3,<0.4`).
 
 ## 5.16.0

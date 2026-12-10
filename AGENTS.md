@@ -2,7 +2,7 @@
 # Stario app guide
 
 A Stario app is Python 3.14: the server renders `h.*` tags, Datastar (`data.*`, `at.*`) sends
-commands and keeps pages live over SSE, litewriter keeps SQLite (stario 5.9, litewriter 0.3).
+commands and keeps pages live over SSE, litewriter keeps SQLite (stario 5.10, litewriter 0.3).
 The names are here or in a skill: never read `site-packages`.
 
 ## The loop
@@ -68,7 +68,7 @@ class Bookmark:
     url: str
 
 
-# A stream repaints when this result changes: it changes with every write the page shows.
+# A stream repaints when this result changes: every write the page shows changes it.
 CHANGES = "SELECT count(*), max(id) FROM bookmarks"
 _MATCH = "instr(lower(title), lower(:q)) > 0"
 
@@ -186,18 +186,17 @@ rewrites it (a second `GET /` raises).
   a dict value) and `data.*` come before the children (text, tags, `None`, `*list`). A list of
   nodes in a variable is `list[HtmlElement]`;
   a `list[str]` in `data.signals` is spread, `{"tags": [*tags]}`.
-  `SafeString(html)` is for trusted HTML only.
 - Request: `c.req.query.get("q", "")`, `.getlist("tag")`, `c.match.params["slug"]` (a `str`),
-  `c.req.cookies.get("k")`, `c.req.headers.get("k")`.
+  `c.req.cookies.get("k")`.
 - Answer once: `w.html(el)`, `w.text("not found", status=404)`, `w.json(v)`, `w.empty()`,
   `w.redirect(url, 303)`, `w.respond(body, b"text/csv")`. A Datastar action answers through
-  `SSE(w)`: `.patch_signals`, `.patch_elements(el)` (morphs the element with that id;
-  `mode="append", selector="#list"` adds), `.remove("#id")`, `.navigate(url)`; or `w.empty()`.
+  `SSE(w)`: `.patch_signals`, `.patch_elements(el)` (morphs by id; `mode="append",
+  selector="#list"` adds), `.remove("#id")`, `.navigate(url)`; or `w.empty()`.
 - Plain form: `h.Form({"method": "post", "action": R.href()}, ...)`; `form = await read_form(c.req)`
-  (`stario.forms`), `form.get("title", "")`, `form.getlist("tag")`; then `w.redirect(url, 303)`, or
-  the page again with its errors, `w.html(..., status=422)`.
+  (`stario.forms`), `form.get("title", "")`; then `w.redirect(url, 303)`, or the page again
+  with its errors, `w.html(..., status=422)`.
 - Routes: `Route("GET /tags/{tag}")`, `{path...}` takes the rest; `R.href("x", query={"page": 2})`
-  drops `None` values. `app.use("/admin", middleware)`; `app.not_found("/", handler)`.
+  drops `None` values. `app.not_found("/", handler)` is the 404 page.
 - A row's button: `data.on("click", at.post(DONE.href(item.id)))`; a missing or another user's
   row answers 404. Search as you type: an input with `data.bind("q")` and `data.on("input",
   at.get(RESULTS.href()), debounce="300ms")`; that handler reads `read_signals` and patches.
@@ -224,6 +223,8 @@ rewrites it (a second `GET /` raises).
   something every shown edit changes: `max(updated)`, the edited columns, a count per table.
 - `ORDER BY` takes no parameter: pick the SQL text from a dict, `SORTS = {"new": "id DESC"}`.
 - A Datastar action follows no redirect: `SSE(w).navigate(url)`. A duration is a string, `"300ms"`.
+- A write to a client that left does nothing, never raises: end a loop on `c.alive()`,
+  `c.disconnected` or `w.disconnected`.
 - Do not read or edit the generated `tests/test_pages.py`, `_pagecheck.py`, `_lint.py`,
   `test_js.py`: their failures name the fix.
 
@@ -238,11 +239,11 @@ Protect a prefix in `app/main.py`: `app.use("/settings", session.require)`. In a
 
 ## Skills
 
-Load one only when a task needs it: `stario-tests` (TestClient tests, when no acceptance suite),
-`stario-migrate` (tables that already hold rows), `stario-outside-api` (another service over HTTP),
-`stario-js` (any JavaScript file), `stario-background` (state in memory, slow jobs, timers),
-`stario-accounts` (past the kit: Google setup, roles, tokens), `stario-reference` (a name this
-file lacks or pyrefly rejects).
+Load one when a task needs it: `stario-tests` (TestClient tests), `stario-migrate` (tables that
+already hold rows), `stario-outside-api` (another service over HTTP: one `stario.Client`, a
+timeout, no httpx), `stario-js` (any JavaScript file), `stario-background` (state in memory, slow
+jobs, timers), `stario-accounts` (past the kit: Google setup, roles, tokens), `stario-reference`
+(a name this file lacks or pyrefly rejects).
 
 <!-- END stario-create -->
 
