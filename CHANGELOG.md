@@ -7,6 +7,19 @@ follow the Stario major; see "Versions" in the README.
 
 ## Unreleased
 
+## 5.18.0
+
+For stario 5.11. New apps and the auth kits pin `stario>=5.11.0,<6`. `sync` does not change
+an app's pin: run `uv add 'stario>=5.11,<6'` first.
+
+### Changed
+
+- Signals are read typed: `read_signals(c.req, Form)` with a `TypedDict`, so pyright knows each
+  key and a missing key or a wrong scalar type answers 400. The guide's `add` handler and the
+  `stario-background` export job show it.
+- The guide names litewriter 0.4 (the pin since 5.17.0) and drops two lines a skill already
+  holds (`c.disconnected`, `w.disconnected`) to stay under 12 KB.
+
 ## 5.17.0
 
 For stario 5.10. New apps and the auth kits pin `stario>=5.10.0,<6`, so this release waits

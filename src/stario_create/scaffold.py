@@ -27,7 +27,7 @@ from stario_create.data import (
     template,
 )
 
-STARIO_REQ = "stario>=5.10.0,<6"  # the skills are verified against 5.10
+STARIO_REQ = "stario>=5.11.0,<6"  # the skills are verified against 5.11
 LITEWRITER_REQ = "litewriter>=0.4.0,<0.5"
 DEV_REQS = ["ruff", "pyrefly", "pytest", "pytest-asyncio", "watchfiles"]
 

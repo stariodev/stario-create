@@ -263,23 +263,23 @@ wheels = [
 
 [[package]]
 name = "stario"
-version = "5.10.0"
+version = "5.11.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/7e/75/4a09ae587bc582dd0498b7e7cb9e1202319cd76e66dd6dc176fff22a0e80/stario-5.10.0.tar.gz", hash = "sha256:9d1fa7541e3f67032b514ef6ec7eea33c82ca1aaaa46b2531583d05c2c743b38", size = 554176, upload-time = "2026-12-10T10:34:37.82Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d6/45/42fad546ea692d93dce942171af6a972e75998b42d135c4bc44054af5999/stario-5.11.0.tar.gz", hash = "sha256:52b9c5f977c6c0c6244e83c05c24d880077f8de2c3fd6c29564eadd5af43dd9d", size = 555446, upload-time = "2026-12-10T13:08:56.879Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/da/39/cc0049089d424d628caa169f72cae43bf93ad4d864e3ec1c18fb36cced56/stario-5.10.0-cp314-cp314-macosx_14_0_arm64.whl", hash = "sha256:86073c5dfd89f4892221a442c7abb9236bd4d519feead85187d38ee63d673351", size = 1859820, upload-time = "2026-12-10T10:34:24.717Z" },
-    { url = "https://files.pythonhosted.org/packages/e3/db/8f2ff9e8222bcc5624e9a4af214c25f4d2bbc86fa5304a75860e2b6121de/stario-5.10.0-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:0309b1e5b3b6ffd91f11cfc665791dfde23a4a56fd3f9f3081e634c5d58507c5", size = 2132317, upload-time = "2026-12-10T10:34:26.243Z" },
-    { url = "https://files.pythonhosted.org/packages/3e/b3/cc56d00c7db2db9e65bfcee5993f40737f88b03b4a38ab5550a8e0d4bde3/stario-5.10.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:4e7062add8cbc37fc97eb60b81970f1efcfc2f54d4f8a309c1a4d92586990255", size = 2204910, upload-time = "2026-12-10T10:34:27.886Z" },
-    { url = "https://files.pythonhosted.org/packages/e9/07/7e5ddc8bc0c4183a631434300256d55eba97bb7ec87753a4d8aef2cf3041/stario-5.10.0-cp314-cp314-win_amd64.whl", hash = "sha256:b17d1843af2ace15b922625060eacd02b696184d032cf2d231872aa4a3df2bd0", size = 2198140, upload-time = "2026-12-10T10:34:29.586Z" },
-    { url = "https://files.pythonhosted.org/packages/e1/3d/8f3bf74d865330785507488ab491ba4a2332081271c1f4a3347f0ba99100/stario-5.10.0-cp314-cp314t-macosx_14_0_arm64.whl", hash = "sha256:94faf40cb1f450ce6d7c852ba55ffafbf95e9b1775122871791d72c9db08023d", size = 1935278, upload-time = "2026-12-10T10:34:31.182Z" },
-    { url = "https://files.pythonhosted.org/packages/c2/c9/84a822f2ce78dd9d25fe2bdb907739b8684b8df3e4d9f010f9eeed6ab24e/stario-5.10.0-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:c1a89419cd11348d3a835dcc3f90ee907a52f3ceaeb28c3475e0fcf4962e6e54", size = 2146599, upload-time = "2026-12-10T10:34:32.8Z" },
-    { url = "https://files.pythonhosted.org/packages/1f/5c/37d498427b417fe7bf872dfceda8d97953197c41cb9d681b36c0b9247a6d/stario-5.10.0-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:a1dd51e458babb9a0e4d606da426ee9d96073d50d371dbb995af4a7f0afe3f79", size = 2220809, upload-time = "2026-12-10T10:34:34.8Z" },
-    { url = "https://files.pythonhosted.org/packages/a0/5e/438d05aa75dd76a695ef00e430f5f8035b8fa3ab799c7d3c29a3da6973d0/stario-5.10.0-cp314-cp314t-win_amd64.whl", hash = "sha256:e6afb5bc23f30592e2fc3719df8efc4a88c8bf3de6d8692c0ecb6428a1830c6a", size = 2278256, upload-time = "2026-12-10T10:34:36.398Z" },
+    { url = "https://files.pythonhosted.org/packages/36/69/b310969ee3cba3f870e1b9f22ade54cd9dbd37292d5b98c59a6a7f8c6ae7/stario-5.11.0-cp314-cp314-macosx_14_0_arm64.whl", hash = "sha256:dacdc82cc635d83420ff58c7e9add6bb6f7d9a369101a17290a4e62d4b0542fe", size = 1860893, upload-time = "2026-12-10T13:08:42.1Z" },
+    { url = "https://files.pythonhosted.org/packages/3f/b0/63d0642a96e93f6ec0e91c3705472db93c81c27266ac11c935e45c007d8e/stario-5.11.0-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:bf8cf52f62d0c66becf48af1adbac9dc728080e35be00f0579d58a1456170690", size = 2133403, upload-time = "2026-12-10T13:08:43.868Z" },
+    { url = "https://files.pythonhosted.org/packages/08/b6/61c12f4c78b554ff05f39c18721edff2df2f8db94c26affd9c69c13422d6/stario-5.11.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:6fe621c479b59636b14eb8c63423206bf9ac9444127d57c35eb5a74b70634355", size = 2206004, upload-time = "2026-12-10T13:08:45.697Z" },
+    { url = "https://files.pythonhosted.org/packages/91/8e/63f03e43a7f9c51e2d3a6244c063f9905e2a73b9c6ba10ba4f80443f9289/stario-5.11.0-cp314-cp314-win_amd64.whl", hash = "sha256:f927e11913090ef9e90c322a8be2af5419bc4e557ca05e928d5a5c1a71541f0b", size = 2199243, upload-time = "2026-12-10T13:08:48.116Z" },
+    { url = "https://files.pythonhosted.org/packages/13/84/2bab9778615db1d2e5b7e904d5d6d692a2b2c1a0aff7345027e5e31eeec9/stario-5.11.0-cp314-cp314t-macosx_14_0_arm64.whl", hash = "sha256:f1b11a4e507f008798ea178644a1fee50ad52d4b1a7766eba093ffbece5c188c", size = 1936352, upload-time = "2026-12-10T13:08:50.419Z" },
+    { url = "https://files.pythonhosted.org/packages/27/41/6813a98d69e3963d2bda0cd5e8a745c113278a620697154beedde173a505/stario-5.11.0-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:aa02866efd2872fe5357ba6a4ca4f32c83ec890874189dc0e8430a86b0d5e1a5", size = 2147710, upload-time = "2026-12-10T13:08:52.204Z" },
+    { url = "https://files.pythonhosted.org/packages/d4/77/ba29113e87a942c6788f39612ec64e140c94ca85ed265008c9e899073d6f/stario-5.11.0-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:18e2cfca08480434603e7f062cd62365839a228a1226e6103be71d959c23c6fb", size = 2215753, upload-time = "2026-12-10T13:08:53.739Z" },
+    { url = "https://files.pythonhosted.org/packages/4c/55/209575d92ee51db649263edd03e49abad0d6969172e757291fdcb8fd228c/stario-5.11.0-cp314-cp314t-win_amd64.whl", hash = "sha256:aaea66959837e0c436b3402971797b6dad69521ac5945cb5d6c5f70a010ed323", size = 2279356, upload-time = "2026-12-10T13:08:55.515Z" },
 ]
 
 [[package]]
 name = "stario-create"
-version = "5.17.0"
+version = "5.18.0"
 source = { editable = "." }
 
 [package.dev-dependencies]
