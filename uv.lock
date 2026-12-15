@@ -278,6 +278,18 @@ wheels = [
 ]
 
 [[package]]
+name = "stario-aiwire"
+version = "0.3.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "stario" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/35/2e/6404e847b41e3a202aad616fdbebf43643c7ad93b747aac99bfe57cc6f64/stario_aiwire-0.3.0.tar.gz", hash = "sha256:48ee2de3ce37c3aa440cac8540847c8ee1b0e1948a9f305613133ba1a07375d1", size = 263072, upload-time = "2026-12-15T11:29:16.351Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0d/fc/09d1ee342a6c33af095d74d27e5c05a614142853c479303f8b2014deffbc/stario_aiwire-0.3.0-py3-none-any.whl", hash = "sha256:84e3a769c81ece6b7ab034728400e2f097e27dbcecf60f610a9f2caa61e9ada0", size = 160235, upload-time = "2026-12-15T11:29:15.064Z" },
+]
+
+[[package]]
 name = "stario-create"
 version = "5.18.0"
 source = { editable = "." }
@@ -291,6 +303,7 @@ dev = [
     { name = "pytest-asyncio" },
     { name = "ruff" },
     { name = "stario" },
+    { name = "stario-aiwire" },
     { name = "watchfiles" },
 ]
 
@@ -305,6 +318,7 @@ dev = [
     { name = "pytest-asyncio", specifier = ">=1.3.0" },
     { name = "ruff", specifier = ">=0.12.8" },
     { name = "stario" },
+    { name = "stario-aiwire", specifier = ">=0.3.0" },
     { name = "watchfiles", specifier = ">=1.1" },
 ]
 

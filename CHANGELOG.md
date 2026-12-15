@@ -7,6 +7,15 @@ follow the Stario major; see "Versions" in the README.
 
 ## Unreleased
 
+### Added
+
+- The `stario-aiwire` skill: AI model calls through stario-aiwire (no vendor SDK), with a
+  provider opened in bootstrap, an answer streamed into a page with tools, offline tests on a
+  scripted vendor (`vendor.like` for any provider function), and nine references (every
+  name, vendors and clouds, the fake and each wire's requests, costs and fallback, media,
+  jobs and the sync API). The guide routes AI model work to it. It is the first skill with
+  `references/`.
+
 ### Changed
 
 - The `stario-reference` skill says it is checked against stario 5.11 and litewriter 0.4.

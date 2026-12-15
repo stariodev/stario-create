@@ -109,6 +109,7 @@ The guide and the skills are also at https://stario.dev/AGENTS.md and via `npx s
 | Skill | Use it when |
 | --- | --- |
 | `stario-accounts` | Accounts past the add auth kits in a Stario app - Google or GitHub sign-in setup, a signed-in header, rows each user owns, profiles and settings, password change, roles and admin pages, API tokens. Use when the task goes past sign-up, sign-in and protected pages (AGENTS.md has those). |
+| `stario-aiwire` | AI model calls from a Stario app with stario-aiwire (Claude, GPT, Gemini, Bedrock, Vertex, Azure, Databricks, OpenAI-compatible hosts) - a streamed answer, tools, typed output, embeddings, images, speech, costs, offline tests. Use when a page or job calls an AI model, never a vendor SDK. |
 | `stario-background` | State and work outside SQLite in a Stario app - a live page on state in memory (Relay), slow work with live progress (an export, an import, a model call), a timer loop, a message to one tab, clean shutdown. Use when state is not in the database or work outlasts the request. |
 | `stario-js` | JavaScript in a Stario app - a static/js file per behaviour, app.name functions called from data.on, clipboard, drag, charts, editors, keyboard input; the browser check for JS that holds state. Use before writing any script or addEventListener. Not for what data.* attributes already do. |
 | `stario-migrate` | Change SQLite tables that already hold rows in a Stario app - add a column and fill old rows, rename or retype one, an index, a test on an old database. Use when a table with rows gets a new or changed column (an app in use, an upgrade). Not for new tables, which CREATE TABLE IF NOT EXISTS makes. |
@@ -120,7 +121,7 @@ Each skill is one `SKILL.md` that holds one task's path, so a task loads one ski
 guide routes to them; no skill sends the agent on to another. `stario-tailwind-daisyui`,
 `stario-browser-check`, `stario-view`, `stario-feature`, `stario-datastar`, `stario-api`,
 `stario-relay` and `stario-jobs` of 5.x are gone: their common parts are in `AGENTS.md`, the
-rest in the seven skills above, and `sync` removes the old folders.
+rest in the eight skills above, and `sync` removes the old folders.
 
 `npx skills add stariodev/stario-create` also works — it reads the `skills/` tree at this repo root.
 
