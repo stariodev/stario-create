@@ -5,7 +5,16 @@ All notable changes to stario-create are documented in this file.
 The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions
 follow the Stario major; see "Versions" in the README.
 
-## Unreleased
+## 5.19.0
+
+### Added
+
+- The `stario-aiwire` skill: AI model calls through stario-aiwire (no vendor SDK), with a
+  provider opened in bootstrap, an answer streamed into a page with tools, offline tests on a
+  scripted vendor (`vendor.like` for any provider function), and ten references (every
+  name, vendors and clouds, the fake and each wire's requests, saved conversations and tool
+  approval, costs and fallback, media, jobs and the sync API). It needs stario-aiwire 0.3.0. The guide routes AI model work to it. It is the first skill with
+  `references/`.
 
 ### Changed
 

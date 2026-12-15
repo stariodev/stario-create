@@ -1,6 +1,6 @@
 # Kit design (5.13)
 
-The kit is `AGENTS.md` (always on), seven skills (loaded on demand) and the `stario-create`
+The kit is `AGENTS.md` (always on), eight skills (loaded on demand) and the `stario-create`
 tools. It was written from the brief in stario-agent-bench `notes/kit-learnings.md`, not from
 the earlier text. The readers are Haiku 5.5 and Sonnet 5.5 in Claude Code. Cost is steps.
 
@@ -33,13 +33,14 @@ the bench host; `uvx stario-create@latest check` works everywhere), the browser,
 details (the kit's printed `next:` lines carry them), test writing (a skill, and only without an
 acceptance suite: always-on test text made agents write hundreds of lines nobody asked for).
 
-## Skills: seven, one per task, no chains
+## Skills: eight, one per task, no chains
 
 | Skill | Task |
 | --- | --- |
 | `stario-tests` | write TestClient tests (no acceptance suite, or tests asked for) |
 | `stario-migrate` | change tables that already hold rows |
 | `stario-outside-api` | read another service over HTTP |
+| `stario-aiwire` | call an AI model: a streamed answer, tools, typed output, embeddings |
 | `stario-js` | write JavaScript; the rare browser check |
 | `stario-background` | state in memory (Relay), slow jobs with progress, timers |
 | `stario-accounts` | accounts past the kit: Google setup, signed-in header, owned rows, roles, tokens |
@@ -48,8 +49,10 @@ acceptance suite: always-on test text made agents write hundreds of lines nobody
 Split by task, not by API area, so a task matches one skill: 5.x's `stario-jobs` built on
 `stario-relay` (both always loaded) and they are now one; `stario-auth` sent agents on to
 `stario-litewriter` (6/6 runs, used in none). No skill points to another skill except for one
-case it does not cover (a test checks this). No skill has `references/`: a reference costs a
-second step, and every skill fits in 8 KB.
+case it does not cover (a test checks this). Only `stario-aiwire` has `references/`: its
+SKILL.md holds the app path (bootstrap, a streamed answer with tools, offline tests) in 8 KB,
+and the library's other names (every vendor, call, option and test helper) would not fit. A
+reference costs a second step, so the path itself never needs one.
 
 Gone: `stario-view` (sort, filter, paging and search are in the always-on page),
 `stario-tailwind-daisyui` (the kit's output says what to do), `stario-browser-check` (the loop

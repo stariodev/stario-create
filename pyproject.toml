@@ -1,6 +1,6 @@
 [project]
 name = "stario-create"
-version = "5.18.0"
+version = "5.19.0"
 description = "Create a Stario app and keep its guide and skills in sync."
 readme = "README.md"
 requires-python = ">=3.14"
@@ -53,10 +53,11 @@ dev = [
     "pytest-asyncio>=1.3.0",
     "ruff>=0.12.8",
     "stario",
+    "stario-aiwire>=0.3.0",
     "watchfiles>=1.1",
 ]
 
-# `stario` comes from the index, so the tests run against the published framework.
+# `stario` and `stario-aiwire` come from the index, so the tests run against the published releases.
 [tool.uv]
 default-groups = ["dev"]
 

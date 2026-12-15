@@ -22,16 +22,16 @@ The names are here or in a skill: never read `site-packages`.
    on an empty database, so chain steps: `request POST /signup -d email=a@b.co -d password=12345678
    -d username=a GET /bookmarks` (`-d` a form field, `-j JSON` a Datastar action, `-s JSON` signals
    on a GET).
-6. An acceptance suite (`npm test`): run it in the foreground with the Bash tool's timeout
-   (600000), never in the background. When it passes, stop: no screenshots, no own tests. No
-   suite: write TestClient tests (skill `stario-tests`).
+6. An acceptance suite (`npm test`): run it in the foreground with a Bash timeout of
+   600000. When it passes, stop: no screenshots, no own tests. No suite: write TestClient
+   tests (skill `stario-tests`).
 
-Shell: macOS has no `timeout`; `sed -i ''`. Stop a server of an earlier call by its port:
+Shell: macOS has no `timeout`; `sed -i ''`. Stop an earlier call's server by its port:
 `lsof -ti tcp:8000 | xargs kill`, never `pkill -f` (it stops other apps). The app listens on
 127.0.0.1:8000; a host's `PORT`: `STARIO_HOST=0.0.0.0 STARIO_PORT=$PORT`. `Config` already
 reads `DATABASE_PATH`.
 
-Changing an app that holds data: read `app/urls.py`, `app/data.py` and the pages to change first.
+Changing an app with data: read `app/urls.py`, `app/data.py` and the pages to change first.
 A new column on a table with rows: skill `stario-migrate` (never drop and create). A new table
 is one more `CREATE TABLE IF NOT EXISTS`.
 
@@ -68,7 +68,7 @@ class Bookmark:
     url: str
 
 
-# A stream repaints when this result changes: every write the page shows changes it.
+# A stream repaints when this result changes: each write the page shows changes it.
 CHANGES = "SELECT count(*), max(id) FROM bookmarks"
 _MATCH = "instr(lower(title), lower(:q)) > 0"
 
@@ -118,7 +118,7 @@ class BookmarksPage:
         app.add(ADD_BOOKMARK, self.add)
 
     def listing(self, c: Context) -> HtmlElement:
-        """The live part, from the URL query: the page and the stream send it."""
+        """The live part, from the URL query: page and stream both send it."""
         q, raw = c.req.query.get("q", "").strip(), c.req.query.get("page", "1")
         n = int(raw) if raw.isdecimal() and raw != "0" else 1
         return render_list(q, n, *list_bookmarks(self.db, q, n))
@@ -190,17 +190,17 @@ rewrites it (a second `GET /` raises).
 
 - Every HTML tag is `h.<Name>`, one capital (`h.Tbody`). Attribute dicts, `classes(...)` (never
   a dict value) and `data.*` come before the children (text, tags, `None`, `*list`). A list of
-  nodes in a variable is `list[HtmlElement]`;
-  a `list[str]` in `data.signals` is spread, `{"tags": [*tags]}`.
+  nodes in a variable is `list[HtmlElement]`; a `list[str]` in `data.signals` is spread,
+  `{"tags": [*tags]}`.
 - Request: `c.req.query.get("q", "")`, `.getlist("tag")`, `c.match.params["slug"]` (a `str`),
   `c.req.cookies.get("k")`.
 - Answer once: `w.html(el)`, `w.text("not found", status=404)`, `w.json(v)`, `w.empty()`,
-  `w.redirect(url, 303)`, `w.respond(body, b"text/csv")`. A Datastar action answers through
+  `w.redirect(url, 303)`, `w.respond(body, b"text/csv")`. A Datastar action answers with
   `SSE(w)`: `.patch_signals`, `.patch_elements(el)` (morphs by id; `mode="append",
   selector="#list"` adds), `.remove("#id")`, `.navigate(url)`; or `w.empty()`.
 - Plain form: `h.Form({"method": "post", "action": R.href()}, ...)`; `form = await read_form(c.req)`
-  (`stario.forms`), `form.get("title", "")`; then `w.redirect(url, 303)`, or the page again
-  with its errors, `w.html(..., status=422)`.
+  (`stario.forms`), `form.get("title", "")`; then `w.redirect(url, 303)`, or the page with
+  its errors, `w.html(..., status=422)`.
 - Routes: `Route("GET /tags/{tag}")`, `{path...}` takes the rest; `R.href("x", query={"page": 2})`
   drops `None` values. `app.not_found("/", handler)` is the 404 page.
 - A row's button: `data.on("click", at.post(DONE.href(item.id)))`; a missing or another user's
@@ -222,12 +222,12 @@ rewrites it (a second `GET /` raises).
 
 - `page()` in `app/layout.py` is `@baked`: it runs once at import with placeholders, so an `if`,
   `==`, f-string or loop on its parameters raises. A per-request part (a signed-in header) is a
-  new parameter that every caller passes.
+  new parameter every caller passes.
 - A write function (`fn(tx, ...)`) makes no network call and hashes no password: do that first,
   slow work through `await asyncio.to_thread(...)`.
 - `watch` wakes on a commit to a table it reads and yields only when its result changes. Watch
   something every shown edit changes: `max(updated)`, the edited columns, a count per table.
-- `ORDER BY` takes no parameter: pick the SQL text from a dict, `SORTS = {"new": "id DESC"}`.
+- `ORDER BY` takes no parameter: pick its SQL from a dict, `SORTS = {"new": "id DESC"}`.
 - A Datastar action follows no redirect: `SSE(w).navigate(url)`. A duration is a string, `"300ms"`.
 - A write to a client that left does nothing: end a loop on `c.alive()`.
 - Do not read or edit the generated `tests/test_pages.py`, `_pagecheck.py`, `_lint.py`,
@@ -238,17 +238,18 @@ rewrites it (a second `GET /` raises).
 `add auth --password` writes `app/auth/` (users table, `Session`, hashes) and `app/pages/login.py`
 (plain forms: `/login`, `/signup`, `POST /logout`) with `tests/test_login.py`. Change paths in
 `app/urls.py`, labels and markup freely; keep the route names and the fields `email`, `password`,
-`username`, and the tests hold. User columns go in `CREATE TABLE users` (`app/auth/data.py`).
+`username`: the tests hold. User columns go in `CREATE TABLE users` (`app/auth/data.py`).
 Protect a prefix in `app/main.py`: `app.use("/settings", session.require)`. In a handler,
 `current_user(c)` is the user id or None; `signed_in_user(c)` behind `require`.
 
 ## Skills
 
-Load one when a task needs it: `stario-tests` (TestClient tests), `stario-migrate` (tables that
+Load the one a task needs: `stario-tests` (TestClient tests), `stario-migrate` (tables that
 already hold rows), `stario-outside-api` (another service over HTTP: one `stario.Client`, a
-timeout, no httpx), `stario-js` (any JavaScript file), `stario-background` (state in memory, slow
-jobs, timers), `stario-accounts` (past the kit: Google setup, roles, tokens), `stario-reference`
-(a name this file lacks or pyrefly rejects).
+timeout, no httpx), `stario-aiwire` (AI models: chat, tools, embeddings; no vendor SDK),
+`stario-js` (any JavaScript file), `stario-background` (state in memory, slow jobs, timers),
+`stario-accounts` (past the kit: Google setup, roles, tokens), `stario-reference` (a name this
+file lacks or pyrefly rejects).
 
 <!-- END stario-create -->
 
