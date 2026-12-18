@@ -102,7 +102,7 @@ asyncio_mode = "auto"
 
 Stario does not read `.env`. Configure with environment variables; `serve` reads `STARIO_*` through `ServerConfig.from_env()`. `STARIO_PORT` changes the port.
 
-The guide and the skills are also at https://stario.dev/AGENTS.md and via `npx skills add stariodev/stario-create`.
+The guide and the skills are also at https://stario.dev/AGENTS.md and via `uvx stario-create@latest sync` (or `npx skills add stariodev/stario-create`, which needs Node).
 
 ## Skills
 
