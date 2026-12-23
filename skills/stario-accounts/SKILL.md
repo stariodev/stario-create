@@ -120,12 +120,12 @@ def require_admin(db: LiteWriter) -> Middleware:
     return middleware
 ```
 
-`app.use("/admin", session.require, require_admin(db))` in `app/main.py`.
+Wrap admin routes in `app/main.py` with `with app.group(session.require, require_admin(db)):`.
 
 ## API tokens
 
 For scripts that call the app: a table `tokens (hash TEXT PRIMARY KEY, user_id ...)`. Create a
 token with `secrets.token_urlsafe(32)`, show it once, store `hashlib.sha256(token.encode())
-.hexdigest()`. A middleware on the API prefix reads `c.req.headers.get("authorization")`, strips
+.hexdigest()`. Wrap API routes with a middleware group that reads `c.req.headers.get("authorization")`, strips
 `Bearer `, looks the hash up, and answers `w.json({"error": "unauthorized"}, 401)` when it is
-unknown. Keep cookie routes and token routes on different prefixes.
+unknown. Keep cookie routes and token routes in separate groups.

@@ -1,14 +1,14 @@
 """The sign-in kit by behaviour: sessions, refusals, redirects. No test reads a label or
 an error text, so the pages may change their paths, wording and markup freely."""
 
-import pytest
+from stario import App, Context, Route, Writer
+from stario.cookies import SignedCookie
+from stario.testing import TestClient
 
 from app.auth.password import check_password, hash_password
+from app.auth.session import Session, signed_in_user
 from app.urls import LOGIN, LOGOUT, SIGN_IN, SIGN_UP
 
-# A prefix behind session.require in app/main.py (the kit writes "/app"). When the app
-# protects other paths instead, the test of the redirect skips; the others hold.
-PROTECTED = "/app"
 ADA = {"username": "ada", "email": "ada@example.com", "password": "correct horse"}
 
 
@@ -64,12 +64,22 @@ async def test_a_taken_email_or_username_and_bad_input_are_refused(client):
 
 
 async def test_a_protected_page_sends_a_visitor_to_login_and_back(client):
-    r = await client.get(f"{PROTECTED}?tab=2", follow_redirects=False)
-    if r.status_code != 303:
-        pytest.skip(f"{PROTECTED} is not behind session.require in app/main.py")
-    assert r.headers.get("location") == f"{LOGIN.href()}?next=%2Fapp%3Ftab%3D2"
-    r = await client.get(PROTECTED, headers={"datastar-request": "true"})
-    assert "window.location" in r.text
+    app = App()
+    session = Session(SignedCookie("session", keys=["x" * 32], secure=False), LOGIN.href())
+    app.use(session.attach)
+
+    async def secret(c: Context, w: Writer) -> None:
+        w.text(f"user {signed_in_user(c)}")
+
+    with app.group(session.require):
+        app.add(Route("GET /app"), secret)
+
+    async with TestClient(app) as protected:
+        r = await protected.get("/app?tab=2", follow_redirects=False)
+        assert r.status_code == 303
+        assert r.headers.get("location") == f"{LOGIN.href()}?next=%2Fapp%3Ftab%3D2"
+        r = await protected.get("/app", headers={"datastar-request": "true"})
+        assert "window.location" in r.text
     page = await client.get(LOGIN.href(query={"next": "/app?tab=2"}))
     assert 'value="/app?tab=2"' in page.text
 

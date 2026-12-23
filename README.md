@@ -1,6 +1,6 @@
 # stario-create
 
-The project tool and agent guidance for building apps with [Stario](https://stario.dev). This repo tracks Stario 5. The framework itself lives at [stariodev/stario](https://github.com/stariodev/stario).
+The project tool and agent guidance for building apps with [Stario](https://stario.dev). This repo tracks Stario 6. The framework itself lives at [stariodev/stario](https://github.com/stariodev/stario).
 
 Two things ship from here:
 
@@ -19,7 +19,7 @@ uvx stario-create request GET /    # a request through TestClient, no server
 
 `new` gives you a tested, runnable app:
 
-- A uv project on Python 3.14 with `stario>=5.11,<6` and the dev tools.
+- A uv project on Python 3.14 with `stario>=6.0.0,<7` and the dev tools.
 - One file per concern: `app/urls.py` (every route), `app/data.py` (the tables and SQL, with `--db`), `app/layout.py` (the document and shared markup), and `app/pages/home.py`, one static page.
 - `static/js/datastar.js` vendored.
 - `AGENTS.md` at the app root: the one guide for every agent. No `CLAUDE.md`; `sync` removes the one-line `@AGENTS.md` file that 5.13 and 5.14 wrote.
@@ -59,7 +59,7 @@ stario-create request POST /todos -j '{"title": "milk"}' GET /todos   # one clie
 
 `request` runs in the app's own venv on a fresh data dir, reads `.env`, and starts no server. `-j` sends a Datastar action (JSON signals), `-s` sends signals on a GET, `-d k=v` a plain form field, `-H k:v` a header.
 
-The lint rules: `classes-in-dict`, `time-unit` (`debounce=300` is 300 seconds), `redirect-status` (`w.redirect(url)` answers 307, which repeats a POST), `redirect-after-signals`, `order-by-param`, `module-state`, `env-outside-config`, `datastar-import`, `json-module`, `bare-task`, `sleep-loop`, `pkill`. `# stario: ok` on a line skips it.
+The lint rules: `classes-in-dict`, `time-unit` (numeric and tuple durations raise in Stario 6; write `"300ms"` or `"2s"`), `redirect-after-signals`, `order-by-param`, `module-state`, `env-outside-config`, `datastar-import`, `json-module`, `bare-task`, `sleep-loop`, `pkill`. `# stario: ok` on a line skips it.
 
 ## Syncing an app
 
@@ -70,7 +70,7 @@ stario-create sync           # refresh AGENTS.md, skills, and missing Cloud Agen
 stario-create sync --check   # exit 1 when the guide, a skill, or a Cloud Agent file is stale
 ```
 
-`sync` replaces the part of `AGENTS.md` between `<!-- BEGIN stario-create -->` and `<!-- END stario-create -->` and keeps the rest (an older guide without the lines keeps its `## This app` notes). It adds `@AGENTS.md` to `CLAUDE.md`, overwrites each skill's `SKILL.md` and `references/` in `.agents/skills/<name>/`, relinks `.claude/skills/<name>`, and refreshes the generated `tests/_pagecheck.py` and `tests/_lint.py`. It writes `.cursor/environment.json` only when it is missing — a saved snapshot id survives — and always refreshes the tool-owned `.cursor/cloud-install.sh`. With `[tool.stario-create] profile = "api"` in the app's `pyproject.toml` it installs the short JSON API guide and removes the bundled skills. It prints one line per file changed, or "up to date".
+`sync` replaces the part of `AGENTS.md` between `<!-- BEGIN stario-create -->` and `<!-- END stario-create -->` and keeps the rest (an older guide without the lines keeps its `## This app` notes). It removes a one-line `@AGENTS.md` `CLAUDE.md`, overwrites each skill's `SKILL.md` and `references/` in `.agents/skills/<name>/`, relinks `.claude/skills/<name>`, and refreshes the generated `tests/_pagecheck.py` and `tests/_lint.py`. It writes `.cursor/environment.json` only when it is missing — a saved snapshot id survives — and always refreshes the tool-owned `.cursor/cloud-install.sh`. With `[tool.stario-create] profile = "api"` in the app's `pyproject.toml` it installs the short JSON API guide and removes the bundled skills. It prints one line per file changed, or "up to date".
 
 ## Without the CLI
 
@@ -102,7 +102,7 @@ asyncio_mode = "auto"
 
 Stario does not read `.env`. Configure with environment variables; `serve` reads `STARIO_*` through `ServerConfig.from_env()`. `STARIO_PORT` changes the port.
 
-The guide and the skills are also at https://stario.dev/AGENTS.md and via `npx skills add stariodev/stario-create`.
+The guide and the skills are also at https://stario.dev/AGENTS.md and via `uvx stario-create@latest sync` (or `npx skills add stariodev/stario-create`, which needs Node).
 
 ## Skills
 
@@ -131,8 +131,8 @@ rest in the eight skills above, and `sync` removes the old folders.
 
 ## Versions
 
-The major is the Stario major the kit targets: stario-create 5.x scaffolds apps on
-`stario>=5.11,<6`, and a Stario 6 brings stario-create 6.0. The minor moves with every release
+The major is the Stario major the kit targets: stario-create 6.x scaffolds apps on
+`stario>=6.0.0,<7`. The minor moves with every release
 that changes what `new`, `add` or `sync` writes, or the guide and skills, including breaking
 kit changes; an existing app keeps its files until it runs `sync`, and each changelog entry says
 what `sync` changes. The patch is a CLI fix that leaves generated files as they are. Work in

@@ -115,7 +115,7 @@ def test_cli_version():
     out = subprocess.run([*CLI, "--version"], capture_output=True, text=True)
     assert out.returncode == 0
     assert out.stdout.startswith("stario-create ")
-    assert "(stario 5)" in out.stdout
+    assert "(stario 6)" in out.stdout
 
 
 def test_cli_error_text():

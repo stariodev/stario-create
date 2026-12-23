@@ -2,7 +2,7 @@
 # Stario app guide
 
 A Stario app is Python 3.14: the server renders `h.*` tags, Datastar (`data.*`, `at.*`) sends
-commands and keeps pages live over SSE, litewriter keeps SQLite (stario 5.11, litewriter 0.4).
+commands and keeps pages live over SSE, litewriter keeps SQLite (stario 6.0, litewriter 0.4).
 The names are here or in a skill: never read `site-packages`.
 
 ## The loop
@@ -195,11 +195,11 @@ rewrites it (a second `GET /` raises).
 - Request: `c.req.query.get("q", "")`, `.getlist("tag")`, `c.match.params["slug"]` (a `str`),
   `c.req.cookies.get("k")`.
 - Answer once: `w.html(el)`, `w.text("not found", status=404)`, `w.json(v)`, `w.empty()`,
-  `w.redirect(url, 303)`, `w.respond(body, b"text/csv")`. A Datastar action answers with
+  `w.redirect(url)`, `w.respond(body, b"text/csv")`. A Datastar action answers with
   `SSE(w)`: `.patch_signals`, `.patch_elements(el)` (morphs by id; `mode="append",
   selector="#list"` adds), `.remove("#id")`, `.navigate(url)`; or `w.empty()`.
 - Plain form: `h.Form({"method": "post", "action": R.href()}, ...)`; `form = await read_form(c.req)`
-  (`stario.forms`), `form.get("title", "")`; then `w.redirect(url, 303)`, or the page with
+  (`stario.forms`), `form.get("title", "")`; then `w.redirect(url)`, or the page with
   its errors, `w.html(..., status=422)`.
 - Routes: `Route("GET /tags/{tag}")`, `{path...}` takes the rest; `R.href("x", query={"page": 2})`
   drops `None` values. `app.not_found("/", handler)` is the 404 page.
@@ -239,7 +239,7 @@ rewrites it (a second `GET /` raises).
 (plain forms: `/login`, `/signup`, `POST /logout`) with `tests/test_login.py`. Change paths in
 `app/urls.py`, labels and markup freely; keep the route names and the fields `email`, `password`,
 `username`: the tests hold. User columns go in `CREATE TABLE users` (`app/auth/data.py`).
-Protect a prefix in `app/main.py`: `app.use("/settings", session.require)`. In a handler,
+Protect routes in `app/main.py`: `with app.group(session.require): ...`. In a handler,
 `current_user(c)` is the user id or None; `signed_in_user(c)` behind `require`.
 
 ## Skills

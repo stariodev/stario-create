@@ -1,18 +1,17 @@
 from dataclasses import dataclass
 from urllib.parse import urlencode
 
-from stario import Context, Handler, Writer
+from stario import Context, Handler, StateKey, Writer
 from stario.cookies import SignedCookie
 from stario.datastar import SSE
 
 _USER = "user"
+_USER_KEY: StateKey[int | None] = StateKey("user")
 
 
 def current_user(c: Context) -> int | None:
     """The signed-in user id of this request, or None. Needs Session.attach."""
-    if _USER not in c.state:
-        raise RuntimeError("current_user() needs the session.attach middleware on this route")
-    return c.state[_USER]
+    return c.require(_USER_KEY)
 
 
 def signed_in_user(c: Context) -> int:
@@ -54,8 +53,9 @@ class Session:
         async def handler(c: Context, w: Writer) -> None:
             value = self.cookie.get(c.req)
             user = value.data.get(_USER) if value is not None else None
-            c.state[_USER] = user if type(user) is int else None
-            if value is not None and c.state[_USER] and value.age > self.cookie.max_age / 2:
+            uid = user if type(user) is int else None
+            c.set(_USER_KEY, uid)
+            if value is not None and uid is not None and value.age > self.cookie.max_age / 2:
                 self.cookie.set(w, value.data)
             await inner(c, w)
 

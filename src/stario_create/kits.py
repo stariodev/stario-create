@@ -39,7 +39,7 @@ class Kit:
 KITS: dict[str, Kit] = {
     "auth": Kit(
         help="sign-in with Google and GitHub through OAuth; a session cookie; tests",
-        deps=("stario>=5.11.0,<6", "litewriter>=0.4.0,<0.5"),
+        deps=("stario>=6.0.0,<7", "litewriter>=0.4.0,<0.5"),
         create_only=("app/data.py",),
         next=(
             'Set SESSION_SECRET in .env: python -c "import secrets; print(secrets.token_urlsafe(48))"',
@@ -48,15 +48,15 @@ KITS: dict[str, Kit] = {
             "http://127.0.0.1:8000/login/<provider>/callback for the laptop (open that host).",
             "Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, or the GITHUB_ pair, in .env.",
             "Put APP_DEV=1 in .env on a laptop, so the cookies and the callback work over plain HTTP.",
-            'Protect pages under /app, or add app.use("/todos", session.require).',
+            "Protect pages with `with app.group(session.require):` in app/main.py.",
         ),
     ),
     "auth-password": Kit(
         help="sign-up and sign-in with an email and a password; a session cookie; tests",
-        deps=("stario>=5.11.0,<6", "litewriter>=0.4.0,<0.5"),
+        deps=("stario>=6.0.0,<7", "litewriter>=0.4.0,<0.5"),
         create_only=("app/data.py",),
         next=(
-            'Pages for signed-in users: app.use("/editor", session.require) in app/main.py; '
+            "Pages for signed-in users: `with app.group(session.require):` in app/main.py; "
             "a handler behind it reads signed_in_user(c), any other current_user(c) (id or None).",
             "User columns go in CREATE TABLE users in app/auth/data.py. app/pages/login.py is plain "
             "forms: change paths (app/urls.py), labels and markup to fit; keep the route and field "

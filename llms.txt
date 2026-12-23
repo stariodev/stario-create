@@ -28,7 +28,7 @@ Stario is a Python framework for server-rendered hypermedia apps. Handlers are a
 - [Live pages](https://stario.dev/docs/explanation/live-pages): one open response, short commands, render from state.
 - [Structuring apps](https://stario.dev/docs/how-tos/structuring-apps): the file tree.
 - [Datastar from Python](https://stario.dev/docs/how-tos/datastar-sdk): `data`, `at`, `SSE`, `read_signals`.
-- [Routing](https://stario.dev/docs/reference/routing): `Route`, `app.add`, middleware.
+- [Routing](https://stario.dev/docs/reference/routing): `Route`, `app.add`, `app.use`, `app.group`.
 - [Runtime](https://stario.dev/docs/reference/runtime): bootstrap lifecycle, `App`, `Server`.
 - [Configuration](https://stario.dev/docs/reference/configuration): `STARIO_*` variables, `ServerConfig`.
 - [Testing](https://stario.dev/docs/reference/testing): `TestClient`, `stream`, `iter_events`.

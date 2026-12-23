@@ -5,6 +5,28 @@ All notable changes to stario-create are documented in this file.
 The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions
 follow the Stario major; see "Versions" in the README.
 
+## 6.0.0
+
+For stario 6.0. New apps and the auth kits pin `stario>=6.0.0,<7`, and `TRACKS_STARIO` is `"6"`.
+`sync` updates `AGENTS.md`, the skills, and `tests/_lint.py`; it does not change an app's pin, so
+run `uv add 'stario>=6.0.0,<7'` first.
+
+### Changed
+
+- Scaffold templates (`app/main.py`, `auth`, `auth-password`) use global `app.use(*mw)` (no `"/"`
+  prefix) and explicit `with app.group(session.require):` for protected routes.
+- Both auth kits store the request user id with `StateKey[...]` (`c.set` / `c.require`) instead of
+  removed `c.state`, and `tests/test_login.py` tests `session.require` directly inside an explicit
+  `with app.group(session.require):` block instead of skipping when `/app` is not registered.
+- `AGENTS.md`, `AGENTS-api.md`, `stario-reference`, `stario-accounts`, `stario-outside-api`, and
+  `stario-tests` target Stario 6.0: `app.use(*mw)` + `with app.group(*mw):`, `app.routes()` and
+  `app.middleware`, `StateKey[T]`, `read_json(c.req, Schema)` + strict RFC 8259 JSON, `c.req.peer`
+  and `TestClient(..., peer=...)` / `AppTransport(..., peer=...)`, `stario.datastar.pro`,
+  `*.from_env()` classmethods, `w.redirect(url)` defaulting to 303, `payload={...}` data dicts,
+  `literal()` without `string_literal`, and `iter_events()` without removed `rules="whatwg"`.
+- `stario-create lint` drops `redirect-status` (`w.redirect(url)` now defaults to 303) and flags
+  all numeric and tuple durations on `debounce`/`delay`/`throttle` (`time-unit`).
+
 ## 5.19.0
 
 ### Added
