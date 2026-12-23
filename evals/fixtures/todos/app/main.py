@@ -14,7 +14,7 @@ from app.pages.todos import TodosPage
 async def bootstrap(app: App, span: Span):
     config = Config.from_env()
     async with LiteWriter(config.db_path, schema=schema, claim=30) as db:
-        app.use("/", same_origin(), security_headers())
+        app.use(same_origin(), security_headers())
         span.attrs(await ASSETS.attach(app))
         # pages: one register line each
         HomePage(config.app_name).register(app)

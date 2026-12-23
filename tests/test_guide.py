@@ -160,7 +160,7 @@ def test_guide_states_the_facts_that_cost_runs():
         "per-request part",  # a signed-in header is a parameter
         "Files(ASSETS.directory",  # a file that keeps its name
         "replaces only files still equal to the scaffold",  # kits right after new
-        "w.redirect(url, 303)",
+        "w.redirect(url)",
         "SSE(w).navigate(url)",
         '"300ms"',
         "raises `QueryError`",  # db.value on no row
@@ -259,7 +259,11 @@ def test_kit_answers_what_agents_probed_for():
         "app.not_found(",
         "{path...}",
         "catch_errors(",
-        "RedirectException(",
+        "StateKey(",
+        "app.group(",
+        "read_json(",
+        "c.req.peer",
+        "stario.datastar.pro",
         "SignedCookie(",
         "read_form(",
         "Files(",

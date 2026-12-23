@@ -44,8 +44,7 @@ async def bootstrap(app: App, span: Span):
             providers["google"] = Google(config.google_client_id, config.google_client_secret, http)
         if config.github_client_id:
             providers["github"] = GitHub(config.github_client_id, config.github_client_secret, http)
-        app.use("/", same_origin(), security_headers(), session.attach)
-        app.use("/app", session.require)
+        app.use(same_origin(), security_headers(), session.attach)
         span.attrs(await ASSETS.attach(app))
         HomePage(config.app_name).register(app)
         LoginPage(
@@ -56,6 +55,9 @@ async def bootstrap(app: App, span: Span):
             allowed=config.allowed_emails,
             scheme="https" if secure else "http",
         ).register(app)
+        # Pages for signed-in users:
+        # with app.group(session.require):
+        #     EditorPage(db).register(app)
         yield
 
 

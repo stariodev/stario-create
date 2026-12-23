@@ -46,7 +46,7 @@ async def test_a_new_bookmark_reaches_every_tab(client):
         client.stream("GET", BOOKMARKS_LIVE.href(), timeout=2) as one,
         client.stream("GET", BOOKMARKS_LIVE.href(), timeout=2) as two,
     ):
-        tab1, tab2 = one.iter_events(rules="whatwg"), two.iter_events(rules="whatwg")
+        tab1, tab2 = one.iter_events(), two.iter_events()
         await anext(tab1)  # the first event is the element as it is now
         await anext(tab2)
         await add(client, "Live one")
@@ -61,9 +61,8 @@ async def test_signals_on_a_get(client):
 
 `timeout=2` on a stream turns a missing event into a `TimeoutError` instead of a hung test.
 An event is a dict: `event["event"]` (`datastar-patch-elements`, `datastar-patch-signals`) and
-`event["data"]` (the HTML or the JSON). `rules="whatwg"` reads events as a browser does: an
-event with no data (a ping) is skipped. It is the stario 6 default; without it, 5.10 warns where
-the two differ.
+`event["data"]` (the HTML or the JSON). `iter_events()` reads events by WHATWG rules: an event
+with no data (a ping) is skipped.
 
 ## Calls
 
@@ -77,8 +76,9 @@ the two differ.
 - A route behind `session.require` answers 303 to `/login?next=...` when signed out.
 - Background work started with `c.app.create_task`: `await client.drain_tasks()` waits for it.
 - Never set `content-length` or `transfer-encoding` on a request: the client writes them from
-  the body (stario 5.10 warns, 6.0 raises).
-- `TestClient(bootstrap, http2=True)` runs the same requests over HTTP/2, in memory.
+  the body (setting either raises).
+- `TestClient(bootstrap, http2=True)` runs the same requests over HTTP/2, in memory. Pass
+  `peer="203.0.113.10"` when testing `c.req.peer`.
 
 ## Signed in
 

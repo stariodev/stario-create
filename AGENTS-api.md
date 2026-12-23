@@ -11,18 +11,18 @@ Before you call work done, run `just check` (ruff, ruff format, pyrefly, pytest)
 
 - Not ASGI: no Uvicorn, FastAPI, or response objects. The main module runs `asyncio.run(serve(bootstrap))`.
 - `bootstrap(app: App, span: Span)` is an async generator with one `yield`: build shared objects, register routes, `yield`, clean up. Routes are fixed after `bootstrap`.
-- A handler is `async def handler(c: Context, w: Writer) -> None`. It answers once: `w.json`, `w.text`, `w.empty`, or `w.redirect`.
+- A handler is `async def handler(c: Context, w: Writer) -> None`. It answers once: `w.json`, `w.text`, `w.empty`, or `w.redirect` (303 default).
 - `Route("GET /apps/{name}")` is one method on one path; a GET route answers HEAD too. `app.add(ROUTE, handler)` registers it; `ROUTE.href(name)` builds the path. No `url_for`, no `app.get`.
 - A literal segment beats a parameter, in any order: `/rooms/live` and `/rooms/{room_id}` both work.
-- `c.match.params`, `c.req.query`, `c.req.cookies`; `c.state` is filled by middleware. Middleware is `(inner: Handler) -> Handler`, added with `app.use("/prefix", mw)`.
+- `c.match.params`, `c.req.query`, `c.req.cookies`, `c.req.peer` (direct TCP peer IP, `""` on Unix sockets or in-memory). Middleware shares typed per-request state through `StateKey[T]` (`USER: StateKey[User] = StateKey("user")`; `c.set`, `c.get`, `c.require`, `c.delete`). Middleware is `(inner: Handler) -> Handler`: `app.use(*mw)` applies globally, `with app.group(*mw):` wraps explicit route and `not_found`/`method_not_allowed` blocks, and `app.routes()` / `app.middleware` inspect registrations.
 - A long loop iterates `c.alive(source)`. Background work is `c.app.create_task(coro)`, never bare `asyncio.create_task`. A timer loop reads `shutdown = app.shutdown` once, then ends each pass with `await asyncio.wait({shutdown}, timeout=interval)`, never `asyncio.sleep`, so it stops at once on shutdown. A write to a client that left does nothing and never raises: a loop of your own checks `c.disconnected` (or `w.disconnected`).
-- JSON goes through `stario.json` (`w.json`), not `json.dumps`.
+- JSON goes through `stario.json` (`w.json`, `await read_json(c.req, Schema)`), not `json.dumps`. Default `loads()` follows strict RFC 8259 (`NaN`/`Infinity` raise `ValueError`).
 - One process, one event loop. Shared state is an object built in `bootstrap` and passed to the code that registers routes. No module-level state. No `os.environ` outside the config module.
 - Stario does not read `.env`. Settings come from the environment; `set dotenv-load := true` in the `justfile` loads a local `.env`.
 
 ## Requests
 
-- `await c.req.body()` and `c.req.stream()` accept 10 MiB (`STARIO_REQUESTS_MAX_BODY_BYTES`). A route that takes more passes `max_size=`; past it, the read raises 413.
+- `await read_json(c.req, Schema)` reads and validates top-level `TypedDict` keys (`Literal[...]`, finite `float`, `NotRequired`/`Required`), raising `RequestBodyError` (415/413/408/400). `await c.req.body()` and `c.req.stream()` accept 10 MiB (`STARIO_REQUESTS_MAX_BODY_BYTES`); pass `max_size=` to override.
 - Validate every input. Malformed or forged input gets `w.text("why", status=400)` (or 404, 403, 409) and `return`.
 - In a handler: read input, validate (4xx and `return`), do the work, reply.
 - Slow work (a build, a download, a model call) runs in `c.app.create_task(self.run(job, c.span.step("job.run")))`. The handler records the job and replies. The task works inside `with span:`, updates the job status, and marks the job failed on `CancelledError` (Stario cancels it at shutdown). A client reads that status from another route.
@@ -47,7 +47,7 @@ Choose with the developer. Do not add a database the app does not need.
 
 ## Tests
 
-Tests run the production `bootstrap` through `TestClient`. Each route: a good request returns the expected status and body; malformed input returns 400. A service test builds the service with fake adapters. That is the proof. Do not open a browser.
+Tests run the production `bootstrap` through `TestClient` (pass `peer="203.0.113.10"` when testing `c.req.peer`). Each route: a good request returns the expected status and body; malformed input returns 400. A service test builds the service with fake adapters. That is the proof. Do not open a browser.
 
 ## Cursor Cloud specific instructions
 

@@ -5,21 +5,18 @@ from typing import Any
 
 import pytest
 from litewriter import LiteWriter
-from stario import json
+from stario import App, Context, Route, Writer, json
+from stario.cookies import SignedCookie
 from stario.testing import TestClient
 
 from app.auth.data import get_user, schema
 from app.auth.providers import Flow, Http, LoginFailed
 from app.auth.providers.google import GOOGLE, Google
 from app.auth.providers.oidc import OidcIssuer
-from app.auth.session import local_path
+from app.auth.session import Session, current_user, local_path
 from app.main import bootstrap
 from app.urls import LOGIN, LOGIN_CALLBACK, LOGIN_START, LOGOUT
 from tests.conftest import FakeProviders, login, start
-
-# A prefix behind session.require in app/main.py (the kit writes "/app"). When the app
-# protects other paths instead, the test of the redirect skips; the others hold.
-PROTECTED = "/app"
 
 
 def signed_in(client) -> bool:
@@ -34,14 +31,24 @@ def counts(tmp_path) -> tuple[int, int]:
 
 
 async def test_a_protected_page_sends_a_visitor_to_login_and_back(client):
-    r = await client.get(f"{PROTECTED}?tab=2", follow_redirects=False)
-    if r.status_code != 303:
-        pytest.skip(f"{PROTECTED} is not behind session.require in app/main.py")
-    assert r.headers.get("location") == f"{LOGIN.href()}?next=%2Fapp%3Ftab%3D2"
-    r = await client.get(PROTECTED, headers={"datastar-request": "true"})
-    assert "window.location" in r.text
-    r = await login(client, next_url=f"{PROTECTED}?tab=2")
-    assert r.headers.get("location") == f"{PROTECTED}?tab=2"
+    app = App()
+    session = Session(SignedCookie("session", keys=["x" * 32], secure=False), LOGIN.href())
+    app.use(session.attach)
+
+    async def secret(c: Context, w: Writer) -> None:
+        w.text(f"user {current_user(c)}")
+
+    with app.group(session.require):
+        app.add(Route("GET /app"), secret)
+
+    async with TestClient(app) as protected:
+        r = await protected.get("/app?tab=2", follow_redirects=False)
+        assert r.status_code == 303
+        assert r.headers.get("location") == f"{LOGIN.href()}?next=%2Fapp%3Ftab%3D2"
+        r = await protected.get("/app", headers={"datastar-request": "true"})
+        assert "window.location" in r.text
+    r = await login(client, next_url="/app?tab=2")
+    assert r.headers.get("location") == "/app?tab=2"
     r = await client.get(LOGIN.href(query={"next": "/app/x"}), follow_redirects=False)
     assert r.headers.get("location") == "/app/x"
 

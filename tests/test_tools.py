@@ -67,9 +67,14 @@ def test_attrs_after_children_pass_on_stario_5_9():
 def test_lint_time_unit():
     found = lint_source('data.on("input", x, debounce=300)', "app/pages/x.py")
     assert [f.rule for f in found] == ["time-unit"]
-    assert 'debounce="300ms"' in found[0].message
+    assert '"300ms"' in found[0].message
     assert rules("data.init(x, delay=500)") == ["time-unit"]
-    assert rules('data.on("input", x, debounce="300ms", throttle=0.3, delay=2)') == []
+    assert rules('data.on("input", x, debounce="300ms", throttle=0.3, delay=2)') == [
+        "time-unit",
+        "time-unit",
+    ]
+    assert rules('data.on("input", x, debounce=(300, "ms"))') == ["time-unit"]
+    assert rules('data.on("input", x, debounce="300ms", throttle="300ms", delay="2s")') == []
 
 
 def test_lint_module_state():
@@ -105,12 +110,9 @@ def test_lint_redirect_after_signals():
     assert rules(handler.replace("read_signals", "read_form")) == []
 
 
-def test_lint_redirect_needs_a_status():
-    found = lint_source('async def f(c, w):\n    w.redirect("/")\n', "app/pages/x.py")
-    assert [f.rule for f in found] == ["redirect-status"]
-    assert "w.redirect(url, 303)" in found[0].message
+def test_lint_redirect_default_status_is_allowed():
+    assert rules('async def f(c, w):\n    w.redirect("/")\n') == []
     assert rules('w.redirect("/", 303)\nw.redirect("/", status=302)') == []
-    assert rules('raise RedirectException(303, "/")') == []
 
 
 def test_lint_classes_in_a_dict():

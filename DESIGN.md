@@ -70,7 +70,7 @@ a new app"; "Not for what data.* attributes already do").
 | --- | --- |
 | A form-based spec rewrites the password kit's Datastar login and breaks `test_login.py` (6/6 Conduit runs) | The kit's login and sign-up pages are plain HTML forms; `test_login.py` checks behaviour (status, session, redirect), not wording, so paths, labels and markup can change freely |
 | `DATABASE_PATH` from the env needs a Config field and a `db_path` that honours it | The scaffold's `Config` (and both auth kits') has `database_path`; `db_path` uses it when set. `conftest.py` and `request` clear it, so tests stay isolated |
-| `w.redirect` defaults to 307 | lint `redirect-status`: a redirect without a status is a finding with the fix |
+| `w.redirect` defaults to 307 (5.x) | Stario 6.0 changed the default to 303, so `redirect-status` was retired |
 | `classes()` is never a dict value | lint `classes-in-dict` (pyrefly's message was cryptic) |
 | `ORDER BY :param` | lint `order-by-param` |
 | `kill $!` reaches no job of an earlier call | the `pkill` lint message says stop by port |

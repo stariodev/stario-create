@@ -111,8 +111,8 @@ In bootstrap (a Config field `books_url: str = "https://openlibrary.org"` reads 
 `app.pages.errors`):
 
 ```python
-app.use("/", same_origin(), security_headers())
-app.use("/", catch_errors(ClientError, TimeoutError, respond=service_down))
+app.use(same_origin(), security_headers())
+app.use(catch_errors(ClientError, TimeoutError, respond=service_down))
 ...
 async with http_client(config.books_url) as http:
     BooksPage(Books(http)).register(app)
@@ -152,7 +152,7 @@ copy it into files at build time. A missing item answers the app's own 404 page.
 ## Tests, offline
 
 The fake service is a Stario app. Replace `http_client` before the app starts, with a client
-whose `AppTransport` answers from that app, in memory:
+whose `AppTransport(fake, peer=...)` answers from that app, in memory:
 
 ```python
 # tests/test_books.py

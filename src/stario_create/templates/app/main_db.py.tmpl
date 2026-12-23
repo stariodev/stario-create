@@ -14,7 +14,7 @@ async def bootstrap(app: App, span: Span):
 $codec    config = Config.from_env()
     # The pages that keep data take `db`: TodosPage(db).register(app).
     async with LiteWriter(config.db_path, schema=schema, claim=30) as db:  # noqa: F841
-        app.use("/", same_origin(), security_headers())
+        app.use(same_origin(), security_headers())
         span.attrs(await ASSETS.attach(app))
         # pages: one register line each
         HomePage(config.app_name).register(app)

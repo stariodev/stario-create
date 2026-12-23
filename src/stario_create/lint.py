@@ -15,7 +15,19 @@ from dataclasses import dataclass
 from pathlib import Path
 
 TIME_KEYWORDS = frozenset({"debounce", "delay", "throttle"})
-DATASTAR_NAMES = frozenset({"at", "data", "SSE", "read_signals", "ModuleScript", "FileSignal"})
+DATASTAR_NAMES = frozenset(
+    {
+        "at",
+        "data",
+        "SSE",
+        "read_signals",
+        "is_datastar",
+        "literal",
+        "pro",
+        "ModuleScript",
+        "FileSignal",
+    }
+)
 STATE_CALLS = frozenset(
     {
         "list",
@@ -74,32 +86,27 @@ class _Visitor(ast.NodeVisitor):
 
     def visit_Call(self, node: ast.Call) -> None:
         name = _dotted(node.func)
-        if (
-            isinstance(node.func, ast.Attribute)
-            and node.func.attr == "redirect"
-            and len(node.args) == 1
-            and not node.keywords
-        ):
-            self.add(
-                node,
-                "redirect-status",
-                f"{name}(url) answers 307, which repeats a POST; pass the status: "
-                f"{name}(url, 303) after a form post (a Datastar action: SSE(w).navigate(url))",
-            )
         for kw in node.keywords:
             value = kw.value
+            if kw.arg not in TIME_KEYWORDS:
+                continue
             if (
-                kw.arg in TIME_KEYWORDS
-                and isinstance(value, ast.Constant)
+                isinstance(value, ast.Constant)
                 and isinstance(value.value, (int, float))
                 and not isinstance(value.value, bool)
-                and value.value >= 10
-            ):
+            ) or isinstance(value, ast.Tuple):
+                hint = (
+                    f"{value.value:g}ms"
+                    if isinstance(value, ast.Constant)
+                    and isinstance(value.value, (int, float))
+                    and value.value >= 10
+                    else "300ms"
+                )
                 self.add(
                     value,
                     "time-unit",
-                    f'{kw.arg}={value.value} is {value.value} seconds; write {kw.arg}="'
-                    f'{value.value:g}ms" (a number is seconds)',
+                    f'{kw.arg} takes a duration string like "{hint}" or "2s"; '
+                    "numeric and tuple durations raise in Stario 6",
                 )
         if name in ("os.getenv", "os.environ.get", "getenv", "environ.get") and not self.config:
             self.add(
@@ -202,9 +209,7 @@ class _Visitor(ast.NodeVisitor):
         if "read_signals" not in calls:
             return
         for n in ast.walk(node):
-            if isinstance(n, ast.Call) and (
-                _dotted(n.func).endswith(".redirect") or _dotted(n.func) == "RedirectException"
-            ):
+            if isinstance(n, ast.Call) and _dotted(n.func).endswith(".redirect"):
                 self.add(
                     n,
                     "redirect-after-signals",
