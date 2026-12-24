@@ -1,6 +1,6 @@
 # Cloud hosts
 
-Checked against stario-aiwire 0.3.0. The model is the host's own id. Credentials are found
+Checked against stario-aiwire 0.4.0. The model is the host's own id. Credentials are found
 as the cloud's SDK finds them and refreshed 5 minutes before they expire; none found
 raises `CredentialError` (an `AIWireError`). Each function takes the provider settings.
 
@@ -9,16 +9,19 @@ raises `CredentialError` (an `AIWireError`). Each function takes the provider se
   `AZURE_OPENAI_ENDPOINT`, else `resource` or `AZURE_OPENAI_RESOURCE`. Auth: `api_key`,
   `token` (a str or a function), `AZURE_OPENAI_API_KEY`, else Entra ID (`AZURE_TENANT_ID`,
   `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`), else the managed identity.
-- `ai.azure_anthropic(resource=None, *, base_url=None, api_key=None, token=None, betas=())`:
+- `ai.azure_anthropic(resource=None, *, base_url=None, api_key=None, token=None, betas=(),
+  anthropic_version="2026-10-21")`:
   Claude in Foundry: `ANTHROPIC_FOUNDRY_BASE_URL`, `_RESOURCE`, `_API_KEY`, else Entra ID.
 - `ai.bedrock(region=None, *, api_key=None, credentials=None, profile=None,
-  access_key=None, secret_key=None, session_token=None, base_url=None, betas=())`: Claude
+  access_key=None, secret_key=None, session_token=None, base_url=None, betas=(),
+  anthropic_version="bedrock-2023-05-31")`: Claude
   on Bedrock (`global.anthropic.claude-opus-5-5`). Region: `AWS_REGION`,
   `AWS_DEFAULT_REGION`, the profile's. Auth: `api_key` or `AWS_BEARER_TOKEN_BEDROCK`, else
   SigV4 keys from `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, `~/.aws` (`profile`,
   `AWS_PROFILE`), ECS or EC2.
 - `ai.vertex(project=None, region=None, *, publisher="google", token=None,
-  credentials=None, base_url=None, betas=())`: Gemini, or Claude with
+  credentials=None, base_url=None, betas=(), anthropic_version="vertex-2023-10-16")`: Gemini,
+  or Claude with
   `publisher="anthropic"`. Project: `GOOGLE_CLOUD_PROJECT` (Claude also
   `ANTHROPIC_VERTEX_PROJECT_ID`); region: `GOOGLE_CLOUD_LOCATION`, `CLOUD_ML_REGION`, else
   `global`. Auth: `token`, a key file (`credentials=` path or dict), else Application
