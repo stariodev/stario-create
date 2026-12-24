@@ -40,7 +40,7 @@ acceptance suite: always-on test text made agents write hundreds of lines nobody
 | `stario-tests` | write TestClient tests (no acceptance suite, or tests asked for) |
 | `stario-migrate` | change tables that already hold rows |
 | `stario-outside-api` | read another service over HTTP |
-| `stario-aiwire` | call an AI model: a streamed answer, tools, typed output, embeddings |
+| `stario-aiwire` | call an AI model: streaming, tools, typed output, sessions, sub-agents |
 | `stario-js` | write JavaScript; the rare browser check |
 | `stario-background` | state in memory (Relay), slow jobs with progress, timers |
 | `stario-accounts` | accounts past the kit: Google setup, signed-in header, owned rows, roles, tokens |

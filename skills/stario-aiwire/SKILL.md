@@ -1,6 +1,6 @@
 ---
 name: stario-aiwire
-description: AI model calls from a Stario app with stario-aiwire (Claude, GPT, Gemini, Bedrock, Vertex, Azure, Databricks, OpenAI-compatible hosts) - a streamed answer, tools, typed output, embeddings, images, speech, costs, offline tests. Use when a page or job calls an AI model, never a vendor SDK.
+description: AI model calls in Stario with stario-aiwire (Claude, GPT, Gemini, Bedrock, Vertex, Azure, Databricks) - streaming, tools, typed output, sessions, sub-agents, embeddings, media, costs, offline tests. Use when a page or job calls an AI model, never a vendor SDK.
 ---
 
 # AI model calls
@@ -204,7 +204,7 @@ async def test_tools_run_between_streamed_turns(client, vendor):
 - `references/api.md`, `references/parts.md`: calls, options, results, tools, errors.
 - `references/vendors.md`, `references/clouds.md`: keys, credentials, what each offers.
 - `references/testing.md`, `references/wires.md`: `like`, script items, request bodies.
-- `references/history.md`: a saved conversation; a tool that waits for a yes.
+- `references/history.md`, `references/subagents.md`: saved chats, approval, sub-agents.
 - `references/costs.md`: usage, prices, spend cap, limits, fallback.
 - `references/media.md`: images, speech, transcripts, uploads, vectors.
 - `references/jobs.md`: sync API (jobs, scripts), batches, MCP, tracing.

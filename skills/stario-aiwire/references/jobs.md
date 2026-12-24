@@ -1,6 +1,6 @@
 # Jobs and scripts, batches, MCP, tracing
 
-Checked against stario-aiwire 0.3.0.
+Checked against stario-aiwire 0.4.0.
 
 ## Sync API (a job, a script, a CLI command)
 
@@ -10,7 +10,7 @@ Checked against stario-aiwire 0.3.0.
   owns its provider: use `with`, or call `model.close()`. `settings` holds the provider
   function's keywords: `settings={"api": "anthropic"}` for Databricks' Claude 5.5. `sync.wrap(model)` wraps an
   async `ai.Model` built elsewhere (its provider stays open).
-- `SyncModel` has `generate`, `extract`, `run`, `stream`, `count_tokens`, `embed`, `image`,
+- `SyncModel` has `generate`, `extract`, `run`, `stream`, `batch`, `count_tokens`, `embed`, `image`,
   `transcribe`, `speak`, `request`, `with_options`; each takes what the async call takes
   (`system=`, `max_tokens=`, `output=`, `tools=`...). `model.model` is the async model.
 - `with model.stream(prompt) as s: for text in s.text(): ...`; then `s.reply`.

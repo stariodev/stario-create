@@ -1,14 +1,15 @@
 # Vendors
 
-Checked against stario-aiwire 0.3.0. Each function returns an `ai.Provider` and takes the
+Checked against stario-aiwire 0.4.0. Each function returns an `ai.Provider` and takes the
 provider settings. With no key passed, it reads the env var named here; with none, it
 raises `AIWireError` naming the var and the vendor's key page.
 
 ## Direct vendors
 
-- `ai.anthropic(api_key=None, *, base_url=None, betas=())`: `ANTHROPIC_API_KEY`, or
-  `ANTHROPIC_AUTH_TOKEN` (a bearer token); `ANTHROPIC_BASE_URL`. `betas` go in the
-  `anthropic-beta` header. Messages API 2026-10-21.
+- `ai.anthropic(api_key=None, *, base_url=None, betas=(), anthropic_version="2026-10-21")`:
+  `ANTHROPIC_API_KEY`, or `ANTHROPIC_AUTH_TOKEN` (a bearer token); `ANTHROPIC_BASE_URL`.
+  `betas` go in `anthropic-beta`. `anthropic_version=` targets another Messages version
+  (also on `ai.azure_anthropic`).
 - `ai.openai(api_key=None, *, base_url=None, api="responses", organization=None,
   project=None)`: `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_ORG_ID`, `OPENAI_PROJECT_ID`.
   `api="chat"` speaks Chat Completions instead of Responses.

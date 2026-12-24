@@ -246,7 +246,7 @@ Protect routes in `app/main.py`: `with app.group(session.require): ...`. In a ha
 
 Load the one a task needs: `stario-tests` (TestClient tests), `stario-migrate` (tables that
 already hold rows), `stario-outside-api` (another service over HTTP: one `stario.Client`, a
-timeout, no httpx), `stario-aiwire` (AI models: chat, tools, embeddings; no vendor SDK),
+timeout, no httpx), `stario-aiwire` (AI models: chat, tools, sub-agents; no vendor SDK),
 `stario-js` (any JavaScript file), `stario-background` (state in memory, slow jobs, timers),
 `stario-accounts` (past the kit: Google setup, roles, tokens), `stario-reference` (a name this
 file lacks or pyrefly rejects).
