@@ -1,6 +1,6 @@
 # Providers, models, calls, results
 
-Checked against stario-aiwire 0.4.0. `import stario_aiwire as ai`.
+Checked against stario-aiwire 0.5.0 (Python 3.14+, Stario 6.0+). `import stario_aiwire as ai`.
 
 ## Provider
 
@@ -70,7 +70,7 @@ merge. `None` means unset. An unknown name raises `TypeError` with the closest n
 
 ## Results
 
-- `Reply`: `text`, `thinking`, `tool_calls`, `images`, `message` (append it to go on),
+- `Reply[T]` (`output=T`): `text`, `thinking`, `tool_calls`, `images`, `message` (append it to go on),
   `stop`, `stop_raw` (the vendor's word), `usage`, `model`, `id`, `output`, `raw` (the
   vendor's JSON), `headers` (`reply.headers.get("request-id")`), `status`.
 - `stop`: `"end"`, `"max_tokens"`, `"tool_calls"`, `"stop_sequence"`, `"refusal"`,
@@ -78,7 +78,7 @@ merge. `None` means unset. An unknown name raises `TypeError` with the closest n
   (a stream left early), `"other"`.
 - `Usage`: `input` (cached tokens included), `output`, `cache_read`, `cache_write`,
   `reasoning`, `total`, `raw`; `a + b` adds two.
-- `Run`: `replies`, `messages` (the whole conversation), `usage` (summed), `reply`, `text`,
+- `Run[T]`: `replies`, `messages` (the whole conversation), `usage` (summed), `reply`, `text`,
   `output`, `stop`, `steps`.
 - `Stream`: `s.text()` yields text; `async for event in s` yields `ai.TextDelta(text)`,
   `ai.ThinkingDelta(text)`, `ai.ToolCallDelta(index, id, name, arguments)` and
